@@ -436,7 +436,7 @@ function maybeFeedback(profile, c, queueId, dayKey, rng, now) {
     rating,
     comment,
     uid: `demo-cli-${rng.token(10, CLIENT_ALPHABET)}`,
-    createdAt: Math.min(now - MINUTE, c.finishedAt + Math.floor(rng.float(1, 30) * MINUTE)),
+    createdAt: Math.max(c.finishedAt, Math.min(now - MINUTE, c.finishedAt + Math.floor(rng.float(1, 30) * MINUTE))),
   };
 }
 
@@ -475,6 +475,19 @@ function toLive(c, queueId, dayKey, now, drng) {
 
 function injectLive(profile, result, { now, queueId, rng, customers, cutoff }) {
   const natural = result.live;
+  // Cliente recorrente pode cair duas vezes na fila viva no mesmo dia: o join real recusa
+  // telefone ativo repetido, então a segunda entrada ganha outro cliente (mesma regra do injetado).
+  const seenPhones = new Set();
+  for (const e of natural) {
+    if (!e.phone) continue;
+    if (seenPhones.has(e.phone)) {
+      let person = customers.fresh(rng);
+      while (person.phone && (seenPhones.has(person.phone) || natural.some((o) => o.phone === person.phone))) person = customers.fresh(rng);
+      e.name = person.name;
+      e.phone = person.phone;
+    }
+    if (e.phone) seenPhones.add(e.phone);
+  }
   const haveWaiting = natural.filter((e) => e.status === 'waiting').length;
   const haveCalled = natural.filter((e) => e.status === 'called').length;
   const needCalled = Math.max(0, (profile.live.called ?? 0) - haveCalled);

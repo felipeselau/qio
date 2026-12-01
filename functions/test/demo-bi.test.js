@@ -235,7 +235,9 @@ test('metas: ótica Centro viola nos picos e em sexta/sábado e cumpre fora do p
     assert.ok(offPeak.length >= 1, 'precisa de horas fora do pico com amostra');
     assert.ok(offPeak.every((h) => h.bucket.pct >= 0.8), JSON.stringify(offPeak.map((h) => [h.hour, h.bucket.pct])));
 
-    const evaluated = wait.days.filter((d) => d.bucket.total >= 5);
+    // O dia mais recente pode estar incompleto (now no meio do dia, poucas entradas já cumprem a meta): fica fora.
+    const lastDay = Math.max(...wait.days.map((d) => d.day));
+    const evaluated = wait.days.filter((d) => d.day !== lastDay && d.bucket.total >= 5);
     const fridaysSaturdays = evaluated.filter((d) => d.weekday === FRI || d.weekday === SAT);
     assert.ok(fridaysSaturdays.length >= 4);
     assert.ok(fridaysSaturdays.every((d) => !d.bucket.met), 'sexta e sábado devem violar');
