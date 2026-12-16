@@ -20,9 +20,9 @@ jobs:
       rules: ${{ steps.filter.outputs.rules }}
       apk: ${{ steps.filter.outputs.apk }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         if: github.event_name == 'push'
-      - uses: dorny/paths-filter@v3
+      - uses: dorny/paths-filter@v4
         id: filter
         with:
           filters: |
@@ -58,8 +58,8 @@ jobs:
       run:
         working-directory: app
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-java@v4
+      - uses: actions/checkout@v7
+      - uses: actions/setup-java@v6
         with:
           distribution: temurin
           java-version: 17
@@ -74,7 +74,7 @@ jobs:
       - name: Coverage summary
         run: |
           awk -F: '/^LF:/{t+=$2} /^LH:/{h+=$2} END{if(t>0) printf "### Cobertura Flutter\n\nLinhas cobertas: %d/%d (%.2f%%)\n", h, t, h*100/t}' coverage/lcov.info >> "$GITHUB_STEP_SUMMARY"
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: flutter-lcov
           path: app/coverage/lcov.info
@@ -83,13 +83,13 @@ jobs:
         if: github.event_name == 'push' && github.ref == 'refs/heads/main'
         run: flutter build web --release --pwa-strategy=none
       - if: github.event_name == 'push' && github.ref == 'refs/heads/main'
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: app-web
           path: app/build/web
           retention-days: 1
       - if: failure()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: golden-failures
           path: app/test/**/failures/
@@ -103,8 +103,8 @@ jobs:
       run:
         working-directory: web
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
         with:
           node-version: 22
           cache: npm
@@ -122,7 +122,7 @@ jobs:
           VITE_MEASUREMENT_ID: ${{ vars.VITE_MEASUREMENT_ID }}
           VITE_OWNER_APP_URL: ${{ vars.VITE_OWNER_APP_URL }}
           VITE_PRIVACY_CONTACT: ${{ vars.VITE_PRIVACY_CONTACT }}
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: web-dist
           path: web/dist
@@ -136,8 +136,8 @@ jobs:
       run:
         working-directory: functions
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
         with:
           node-version: 22
           cache: npm
@@ -163,8 +163,8 @@ jobs:
       run:
         working-directory: app
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-java@v4
+      - uses: actions/checkout@v7
+      - uses: actions/setup-java@v6
         with:
           distribution: temurin
           java-version: 17
@@ -183,12 +183,12 @@ jobs:
       run:
         working-directory: rules-tests
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-java@v4
+      - uses: actions/checkout@v7
+      - uses: actions/setup-java@v6
         with:
           distribution: temurin
           java-version: 21
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v7
         with:
           node-version: 22
           cache: npm
@@ -211,12 +211,12 @@ jobs:
       contents: read
       id-token: write
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/download-artifact@v4
+      - uses: actions/checkout@v7
+      - uses: actions/download-artifact@v8
         with:
           name: web-dist
           path: web/dist
-      - uses: actions/download-artifact@v4
+      - uses: actions/download-artifact@v8
         with:
           name: app-web
           path: app/build/web

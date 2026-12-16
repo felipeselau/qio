@@ -25,7 +25,7 @@ jobs:
         if: env.HAS_TOKEN != 'true'
         run: echo "::notice::Review por IA desligado (falta CLAUDE_CODE_OAUTH_TOKEN ou ANTHROPIC_API_KEY; docs/deploy.md)."
 
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         if: env.HAS_TOKEN == 'true'
         with:
           fetch-depth: 1
