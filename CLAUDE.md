@@ -27,7 +27,7 @@ npm run lint       # oxlint
 flutter pub get
 flutter analyze lib test   # roda no CI
 flutter test               # roda no CI
-../ops/dev-web.sh          # dev: Flutter web (Chrome) nos emulators; suba ops/demo-up.sh antes
+../ops/dev-web.sh          # dev: Flutter web (web-server, localhost:5300) nos emulators; suba ops/demo-up.sh antes
 flutter test --update-goldens --tags golden   # regenera app/test/goldens
 ```
 Desenvolvimento local é **só Flutter web** (`ops/dev-web.sh`). Com `USE_EMULATORS=true` o app
