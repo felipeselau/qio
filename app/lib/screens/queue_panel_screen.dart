@@ -19,11 +19,8 @@ import '../widgets/queue_panel/queue_action_bar.dart';
 import '../widgets/queue_panel/queue_compact_menu.dart';
 import '../widgets/queue_panel/panel_notices.dart';
 import '../widgets/queue_panel/queue_panel_title.dart';
-import '../widgets/queue_panel/queue_settings_actions.dart';
 import '../widgets/queue_panel/queue_settings_sections.dart';
-import '../widgets/queue_panel/queue_status_actions.dart';
 import '../widgets/queue_panel/status_message_dialog.dart';
-import '../widgets/queue_panel/delete_queue_dialog.dart';
 import '../widgets/queue_panel/queue_panel_body.dart';
 import '../theme/qio_palette.dart';
 
@@ -68,7 +65,6 @@ class _QueuePanelScreenState extends State<QueuePanelScreen>
   bool _actionLoading = false;
   int _finishCount = 0;
   bool get _finishLoading => _finishCount > 0;
-  bool _deleteLoading = false;
   late final _deferred = DeferredActions<String>(onError: _reportError);
   final Set<String> _finishing = {};
   Set<String> _hidden = const {};
@@ -80,7 +76,6 @@ class _QueuePanelScreenState extends State<QueuePanelScreen>
   StreamSubscription<List<QueueEntry>>? _joinSub;
   Set<String>? _lastWaiting;
   final _qrKey = GlobalKey();
-  final _settingsKey = GlobalKey();
   final _callNextKey = GlobalKey();
 
   @override
@@ -109,7 +104,7 @@ class _QueuePanelScreenState extends State<QueuePanelScreen>
       WidgetsBinding.instance.addPostFrameCallback((_) async {
         await Future<void>.delayed(const Duration(milliseconds: 600));
         if (!mounted) return;
-        showPanelTour(context, _qrKey, _settingsKey, _callNextKey);
+        showPanelTour(context, _qrKey, _callNextKey);
       });
     }
     _joinSub = _queues
@@ -181,65 +176,71 @@ class _QueuePanelScreenState extends State<QueuePanelScreen>
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final wide = isPanelWide(MediaQuery.sizeOf(context).width);
+    final pill = QueueActionBar(
+      queueId: widget.queueId,
+      isOwner: widget.isOwner,
+      callNextKey: _callNextKey,
+      actionLoading: _actionLoading,
+      finishLoading: _finishLoading,
+      isMine: _isMine,
+      hiddenIds: _hidden,
+      onCallNext: _callNext,
+      onServed: _markServed,
+      onNoShow: _markNoShow,
+      onReopen: () => _updateStatus(QueueStatus.open, null),
+      floating: !wide,
+      queues: _queues,
+    );
     return PopScope(
-      canPop: !(_actionLoading || _finishLoading || _deleteLoading),
+      canPop: !(_actionLoading || _finishLoading),
       child: Scaffold(
-        backgroundColor: context.qio.gray100,
+        backgroundColor: context.qio.ground,
+        extendBody: true,
         appBar: AppBar(
-          backgroundColor: context.qio.surface,
+          backgroundColor: context.qio.ground,
+          surfaceTintColor: Colors.transparent,
+          scrolledUnderElevation: 0,
           leading: const QueueBackButton(),
+          titleSpacing: 0,
+          centerTitle: false,
+          toolbarHeight: 64,
           title: QueuePanelTitle(
             queueId: widget.queueId,
             queueName: widget.queueName,
             queues: _queues,
+            isOwner: widget.isOwner,
+            groups: widget.groups,
+            onStatus: _updateStatus,
           ),
-          centerTitle: true,
           actions: [
             IconButton(
               constraints: const BoxConstraints(minWidth: 48, minHeight: 48),
-              icon: const Icon(Icons.person_add_alt_1_outlined),
-              tooltip: AppLocalizations.of(context).addPerson,
+              icon: Icon(
+                Icons.person_add_alt_1_outlined,
+                color: context.qio.textPrimary,
+              ),
+              tooltip: l10n.addPerson,
               onPressed: _actionLoading ? null : _addPerson,
             ),
-            if (isPanelCompactBar(context))
-              QueueCompactMenu(
-                queueId: widget.queueId,
-                queueName: widget.queueName,
-                isOwner: widget.isOwner,
-                showSettings: !isPanelWide(MediaQuery.sizeOf(context).width),
-                menuKey: _qrKey,
-                onStatus: _updateStatus,
-                queues: _queues,
-                groups: widget.groups,
-                onQueueGone: _onQueueGone,
-              )
-            else ...[
-              if (!isPanelWide(MediaQuery.sizeOf(context).width))
-                QueueSettingsActions(
-                  queueId: widget.queueId,
-                  queueName: widget.queueName,
-                  isOwner: widget.isOwner,
-                  qrKey: _qrKey,
-                  settingsKey: _settingsKey,
-                  queues: _queues,
-                  groups: widget.groups,
-                  onQueueGone: _onQueueGone,
-                ),
-              if (widget.isOwner)
-                QueueStatusActions(
-                  queueId: widget.queueId,
-                  queueName: widget.queueName,
-                  onStatus: _updateStatus,
-                  queues: _queues,
-                ),
-            ],
+            QueueCompactMenu(
+              queueId: widget.queueId,
+              queueName: widget.queueName,
+              isOwner: widget.isOwner,
+              menuKey: _qrKey,
+              onStatus: _updateStatus,
+              queues: _queues,
+              groups: widget.groups,
+              onQueueGone: _onQueueGone,
+              onDeleted: _onDeleted,
+            ),
+            const SizedBox(width: 4),
           ],
         ),
         body: QueuePanelBody(
           queueId: widget.queueId,
-          queueName: widget.queueName,
           isOwner: widget.isOwner,
-          qrKey: _qrKey,
           isMine: _isMine,
           hiddenIds: _hidden,
           onServed: _markServed,
@@ -247,26 +248,18 @@ class _QueuePanelScreenState extends State<QueuePanelScreen>
           onCall: _callEntry,
           onMoveToEnd: _moveToEnd,
           onRecall: _recall,
-          queues: _queues,
-          groups: widget.groups,
-        ),
-        bottomNavigationBar: QueueActionBar(
-          queueId: widget.queueId,
-          isOwner: widget.isOwner,
-          callNextKey: _callNextKey,
-          actionLoading: _actionLoading,
-          finishLoading: _finishLoading,
-          deleteLoading: _deleteLoading,
-          isMine: _isMine,
-          hiddenIds: _hidden,
-          onCallNext: _callNext,
-          onServed: _markServed,
-          onNoShow: _markNoShow,
-          onDelete: _confirmDelete,
+          actionPill: wide ? pill : null,
           queues: _queues,
         ),
+        bottomNavigationBar: wide ? null : pill,
       ),
     );
+  }
+
+  void _onDeleted() {
+    if (!mounted) return;
+    _discardPending();
+    Navigator.of(context).pop();
   }
 
   void _discardPending() {
@@ -471,20 +464,5 @@ class _QueuePanelScreenState extends State<QueuePanelScreen>
           ),
         );
     } catch (_) {}
-  }
-
-  Future<void> _confirmDelete() async {
-    final confirmed = await confirmDeleteQueue(context);
-    if (!confirmed || !mounted) return;
-    _discardPending();
-    setState(() => _deleteLoading = true);
-    try {
-      await _queues.deleteQueue(widget.queueId);
-      if (mounted) Navigator.of(context).pop();
-    } on Exception catch (e) {
-      _showError(e);
-    } finally {
-      if (mounted) setState(() => _deleteLoading = false);
-    }
   }
 }

@@ -6,11 +6,14 @@ import '../l10n/app_localizations.dart';
 import '../models/queue.dart';
 import '../services/group_service.dart';
 import '../services/queue_service.dart';
+import '../services/action_errors.dart';
+import '../theme/qio_colors.dart';
 import '../theme/qio_palette.dart';
+import '../widgets/queue_panel/delete_queue_dialog.dart';
 import '../widgets/qio_responsive_body.dart';
 import '../widgets/queue_panel/queue_settings_sections.dart';
 
-enum QueueSettingsExit { queueGone }
+enum QueueSettingsExit { queueGone, deleted }
 
 class QueueSettingsScreen extends StatefulWidget {
   const QueueSettingsScreen({
@@ -37,6 +40,7 @@ class _QueueSettingsScreenState extends State<QueueSettingsScreen> {
   late final Stream<Queue> _queueStream = _queues.watchQueue(widget.queueId);
   StreamSubscription<bool>? _existsSub;
   bool _closing = false;
+  bool _deleting = false;
 
   @override
   void initState() {
@@ -56,6 +60,29 @@ class _QueueSettingsScreenState extends State<QueueSettingsScreen> {
     if (_closing || !mounted) return;
     _closing = true;
     Navigator.of(context).pop(QueueSettingsExit.queueGone);
+  }
+
+  Future<void> _delete() async {
+    final confirmed = await confirmDeleteQueue(context);
+    if (!confirmed || !mounted) return;
+    setState(() => _deleting = true);
+    _closing = true;
+    try {
+      await _queues.deleteQueue(widget.queueId);
+      if (mounted) Navigator.of(context).pop(QueueSettingsExit.deleted);
+    } on Exception catch (e) {
+      _closing = false;
+      if (!mounted) return;
+      setState(() => _deleting = false);
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(
+            describeActionError(e).message(AppLocalizations.of(context)),
+          ),
+          backgroundColor: QioColors.error,
+        ),
+      );
+    }
   }
 
   @override
@@ -86,6 +113,28 @@ class _QueueSettingsScreenState extends State<QueueSettingsScreen> {
                 queues: widget.queues,
                 groups: widget.groups,
               ),
+              if (widget.isOwner) ...[
+                const SizedBox(height: 32),
+                Align(
+                  child: TextButton.icon(
+                    key: const ValueKey('settings-delete-queue'),
+                    onPressed: _deleting ? null : _delete,
+                    style: TextButton.styleFrom(
+                      foregroundColor: context.qio.statusClosedText,
+                      minimumSize: const Size(48, 48),
+                    ),
+                    icon: _deleting
+                        ? const SizedBox(
+                            width: 18,
+                            height: 18,
+                            child: CircularProgressIndicator(strokeWidth: 2),
+                          )
+                        : const Icon(Icons.delete_outline),
+                    label: Text(l10n.deleteQueue),
+                  ),
+                ),
+                const SizedBox(height: 16),
+              ],
             ],
           ),
         ),

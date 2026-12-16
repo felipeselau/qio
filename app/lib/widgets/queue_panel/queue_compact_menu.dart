@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../../l10n/app_localizations.dart';
 import '../../models/queue.dart';
 import '../../screens/history_screen.dart';
+import '../../screens/operators_screen.dart';
 import '../../services/group_service.dart';
 import '../../services/queue_service.dart';
 import '../../theme/qio_palette.dart';
@@ -15,23 +16,23 @@ class QueueCompactMenu extends StatelessWidget {
     required this.queueId,
     required this.queueName,
     required this.isOwner,
-    required this.showSettings,
     required this.onStatus,
     this.menuKey,
     this.queues,
     this.groups,
     this.onQueueGone,
+    this.onDeleted,
   });
 
   final String queueId;
   final String queueName;
   final bool isOwner;
-  final bool showSettings;
   final void Function(QueueStatus, StatusChange?) onStatus;
   final GlobalKey? menuKey;
   final QueueService? queues;
   final GroupService? groups;
   final VoidCallback? onQueueGone;
+  final VoidCallback? onDeleted;
 
   Future<void> _change(BuildContext context, QueueStatus target) async {
     if (target == QueueStatus.open) {
@@ -42,16 +43,8 @@ class QueueCompactMenu extends StatelessWidget {
     if (change != null) onStatus(target, change);
   }
 
-  void _openHistory(BuildContext context) {
-    Navigator.of(context).push(
-      MaterialPageRoute(
-        builder: (_) => HistoryScreen(
-          queueId: queueId,
-          queueName: queueName,
-          queues: queues,
-        ),
-      ),
-    );
+  void _push(BuildContext context, Widget screen) {
+    Navigator.of(context).push(MaterialPageRoute(builder: (_) => screen));
   }
 
   @override
@@ -65,7 +58,7 @@ class QueueCompactMenu extends StatelessWidget {
           key: menuKey,
           tooltip: l10n.moreActions,
           padding: const EdgeInsets.all(12),
-          icon: Icon(Icons.more_vert, color: context.qio.gray700),
+          icon: Icon(Icons.more_vert, color: context.qio.textPrimary),
           onSelected: (v) {
             switch (v) {
               case 'qr':
@@ -78,9 +71,19 @@ class QueueCompactMenu extends StatelessWidget {
                   queues: queues,
                   groups: groups,
                   onQueueGone: onQueueGone,
+                  onDeleted: onDeleted,
                 );
+              case 'operators':
+                _push(context, OperatorsScreen(queueId: queueId));
               case 'history':
-                _openHistory(context);
+                _push(
+                  context,
+                  HistoryScreen(
+                    queueId: queueId,
+                    queueName: queueName,
+                    queues: queues,
+                  ),
+                );
               case 'reopen':
                 onStatus(QueueStatus.open, null);
               case 'pause':
@@ -90,21 +93,25 @@ class QueueCompactMenu extends StatelessWidget {
             }
           },
           itemBuilder: (_) => [
-            if (showSettings)
-              PopupMenuItem(value: 'qr', child: Text(l10n.queueQrShortcut)),
-            if (showSettings && isOwner)
+            PopupMenuItem(value: 'qr', child: Text(l10n.queueQrShortcut)),
+            if (isOwner) ...[
+              PopupMenuItem(value: 'history', child: Text(l10n.historyTitle)),
+              PopupMenuItem(
+                value: 'operators',
+                child: Text(l10n.operatorsTitle),
+              ),
               PopupMenuItem(
                 value: 'settings',
                 child: Text(l10n.queueSettingsTitle),
               ),
-            if (isOwner)
-              PopupMenuItem(value: 'history', child: Text(l10n.historyTitle)),
-            if (isOwner && status == QueueStatus.open)
-              PopupMenuItem(value: 'pause', child: Text(l10n.pause)),
-            if (isOwner && status != QueueStatus.open)
-              PopupMenuItem(value: 'reopen', child: Text(l10n.reopen)),
-            if (isOwner && status != QueueStatus.closed)
-              PopupMenuItem(value: 'close', child: Text(l10n.close)),
+              const PopupMenuDivider(),
+              if (status == QueueStatus.open)
+                PopupMenuItem(value: 'pause', child: Text(l10n.pause))
+              else
+                PopupMenuItem(value: 'reopen', child: Text(l10n.reopen)),
+              if (status != QueueStatus.closed)
+                PopupMenuItem(value: 'close', child: Text(l10n.close)),
+            ],
           ],
         );
       },

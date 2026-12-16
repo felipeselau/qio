@@ -78,9 +78,11 @@ void main() {
     );
     await pumpApp(tester, panel(queues, FakeManualEntryService()), size: tall);
     await tick(tester);
-    expect(find.text('Balcão'), findsOneWidget);
+    expect(find.textContaining('Adicionada no balcão'), findsNWidgets(2));
+    expect(find.text('Dona Maria'), findsNWidgets(2));
+    await tester.tap(find.byKey(const ValueKey('entry-row-m1')));
+    await tester.pumpAndSettle();
     expect(find.text('(11) 3333-4444'), findsOneWidget);
-    expect(find.text('Dona Maria'), findsOneWidget);
   });
 
   testWidgets('fila em modo horário pede o slot no diálogo', (tester) async {

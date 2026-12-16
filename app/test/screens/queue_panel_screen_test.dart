@@ -6,7 +6,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:qio_app/models/queue.dart';
 import 'package:qio_app/models/queue_entry.dart';
 import 'package:qio_app/screens/queue_panel_screen.dart';
-import 'package:qio_app/widgets/qio_button.dart';
+import 'package:qio_app/widgets/queue_panel/waiting_tile.dart';
 
 import '../helpers/fake_services.dart';
 import '../helpers/pump_app.dart';
@@ -47,7 +47,7 @@ void main() {
     await tick(tester);
     expect(find.text('Padaria'), findsWidgets);
     expect(find.text('Aberta'), findsOneWidget);
-    expect(find.text('Ninguém chamado'), findsOneWidget);
+    expect(find.text('Próxima senha'), findsOneWidget);
     expect(find.text('Ninguém na fila'), findsOneWidget);
     expect(find.text('Chamar próximo'), findsOneWidget);
     expect(queues.calls, contains('ensureMirror:q1'));
@@ -62,8 +62,8 @@ void main() {
     );
     await pumpApp(tester, panel(queues), size: tall);
     await tick(tester);
-    expect(find.text('PRÓXIMOS NA FILA'), findsOneWidget);
-    expect(find.text('Ana'), findsOneWidget);
+    expect(find.text('Na fila'), findsOneWidget);
+    expect(find.text('Ana'), findsNWidgets(2));
     expect(find.text('Bruno'), findsOneWidget);
     expect(find.text('Ninguém na fila'), findsNothing);
   });
@@ -72,7 +72,7 @@ void main() {
     final queues = service(entries: [fakeEntry('e1', 1, name: 'Ana')]);
     await pumpApp(tester, panel(queues), size: tall);
     await tick(tester);
-    await tester.tap(find.widgetWithText(QioButton, 'Chamar próximo'));
+    await tester.tap(find.byKey(const ValueKey('pill-call-next')));
     await tick(tester);
     expect(queues.calls, contains('callNext:q1'));
   });
@@ -81,7 +81,7 @@ void main() {
     final queues = service();
     await pumpApp(tester, panel(queues), size: tall);
     await tick(tester);
-    await tester.tap(find.widgetWithText(QioButton, 'Chamar próximo'));
+    await tester.tap(find.byKey(const ValueKey('pill-call-next')));
     await tick(tester);
     expect(find.text('Ninguém na fila'), findsNWidgets(2));
   });
@@ -90,7 +90,7 @@ void main() {
     final queues = service()..callNextError = Exception('x');
     await pumpApp(tester, panel(queues), size: tall);
     await tick(tester);
-    await tester.tap(find.widgetWithText(QioButton, 'Chamar próximo'));
+    await tester.tap(find.byKey(const ValueKey('pill-call-next')));
     await tick(tester);
     expect(find.byType(SnackBar), findsOneWidget);
   });
@@ -103,9 +103,9 @@ void main() {
     );
     await pumpApp(tester, panel(queues), size: tall);
     await tick(tester);
-    expect(find.text('CHAMANDO AGORA'), findsOneWidget);
+    expect(find.text('Chamando agora'), findsOneWidget);
     expect(find.text('Chamar de novo'), findsOneWidget);
-    await tester.tap(find.widgetWithText(QioButton, 'Atendido'));
+    await tester.tap(find.byKey(const ValueKey('pill-served')));
     await tick(tester);
     expect(queues.calls, isNot(contains('served:e1')));
     expect(find.text('Ana marcado como atendido'), findsOneWidget);
@@ -119,14 +119,14 @@ void main() {
     );
     await pumpApp(tester, panel(queues), size: tall);
     await tick(tester);
-    await tester.tap(find.widgetWithText(QioButton, 'Atendido'));
+    await tester.tap(find.byKey(const ValueKey('pill-served')));
     await tick(tester);
-    expect(find.text('CHAMANDO AGORA'), findsNothing);
+    expect(find.text('Chamando agora'), findsNothing);
     await tester.tap(find.text('Desfazer'));
     await tester.pump(const Duration(milliseconds: 300));
     await tester.pump(const Duration(seconds: 6));
     expect(queues.calls.where((c) => c.startsWith('served')), isEmpty);
-    expect(find.text('CHAMANDO AGORA'), findsOneWidget);
+    expect(find.text('Chamando agora'), findsOneWidget);
   });
 
   testWidgets('no-show also waits before archiving', (tester) async {
@@ -135,7 +135,7 @@ void main() {
     );
     await pumpApp(tester, panel(queues), size: tall);
     await tick(tester);
-    await tester.tap(find.widgetWithText(QioButton, 'Não compareceu'));
+    await tester.tap(find.byKey(const ValueKey('pill-no-show')));
     await tick(tester);
     expect(queues.calls, isNot(contains('noShow:e1')));
     await tester.pump(const Duration(seconds: 5));
@@ -148,7 +148,7 @@ void main() {
     );
     await pumpApp(tester, panel(queues), size: tall);
     await tick(tester);
-    await tester.tap(find.widgetWithText(QioButton, 'Atendido'));
+    await tester.tap(find.byKey(const ValueKey('pill-served')));
     await tick(tester);
     expect(queues.calls, isNot(contains('served:e1')));
     await tester.pumpWidget(const SizedBox());
@@ -162,7 +162,7 @@ void main() {
     )..finishError = FirebaseException(plugin: 'test', code: 'unavailable');
     await pumpApp(tester, panel(queues), size: tall);
     await tick(tester);
-    await tester.tap(find.widgetWithText(QioButton, 'Atendido'));
+    await tester.tap(find.byKey(const ValueKey('pill-served')));
     await tick(tester);
     await tester.pump(const Duration(seconds: 5));
     await tick(tester);
@@ -180,15 +180,12 @@ void main() {
     );
     await pumpApp(tester, panel(queues), size: tall);
     await tick(tester);
-    await tester.tap(
-      find.widgetWithText(QioButton, 'Chamar próximo'),
-      warnIfMissed: false,
-    );
-    await tick(tester);
+    expect(find.byKey(const ValueKey('pill-call-next')), findsNothing);
+    expect(find.byKey(const ValueKey('pill-served')), findsOneWidget);
     expect(queues.calls, isNot(contains('callNext:q1')));
   });
 
-  testWidgets('closed queue shows hint and delete for the owner', (
+  testWidgets('closed queue shows hint and reopen for the owner', (
     tester,
   ) async {
     final queues = service(status: QueueStatus.closed);
@@ -199,11 +196,11 @@ void main() {
       find.text('A fila está fechada. Você pode reabri-la ou excluí-la.'),
       findsOneWidget,
     );
-    expect(find.text('Excluir fila'), findsOneWidget);
+    expect(find.text('Excluir fila'), findsNothing);
     expect(find.text('Chamar próximo'), findsNothing);
-    await tester.tap(find.byTooltip('Mais ações'));
+    await tester.tap(find.byKey(const ValueKey('pill-reopen')));
     await tick(tester);
-    expect(find.text('Reabrir'), findsOneWidget);
+    expect(queues.calls, contains('status:q1:open'));
   });
 
   testWidgets('closed queue for an operator hides owner controls', (
@@ -269,7 +266,7 @@ void main() {
     );
     await pumpApp(tester, panel(queues), size: tall);
     await tick(tester);
-    final button = find.widgetWithText(QioButton, 'Atendido');
+    final button = find.byKey(const ValueKey('pill-served'));
     await tester.tap(button);
     await tester.tap(button, warnIfMissed: false);
     await tick(tester);
@@ -299,11 +296,9 @@ void main() {
     await pumpApp(tester, panel(queues), size: tall);
     await tick(tester);
     Future<void> finishFirstOther() async {
-      tester
-          .widget<PopupMenuButton<EntryStatus>>(
-            find.byType(PopupMenuButton<EntryStatus>).first,
-          )
-          .onSelected!(EntryStatus.served);
+      await tester.tap(find.byType(WaitingTile).first);
+      await tick(tester);
+      await tester.tap(find.byKey(const ValueKey('entry-action-served')));
       await tick(tester);
     }
 
@@ -327,9 +322,9 @@ void main() {
     );
     await pumpApp(tester, panel(queues), size: tall);
     await tick(tester);
-    await tester.tap(find.widgetWithText(QioButton, 'Atendido'));
+    await tester.tap(find.byKey(const ValueKey('pill-served')));
     await tick(tester);
-    await tester.tap(find.widgetWithText(QioButton, 'Chamar próximo'));
+    await tester.tap(find.byKey(const ValueKey('pill-call-next')));
     await tick(tester);
     final relevant = queues.calls
         .where((c) => c.startsWith('served') || c.startsWith('callNext'))
@@ -344,7 +339,7 @@ void main() {
     );
     await pumpApp(tester, panel(queues), size: tall);
     await tick(tester);
-    await tester.tap(find.widgetWithText(QioButton, 'Atendido'));
+    await tester.tap(find.byKey(const ValueKey('pill-served')));
     await tick(tester);
     tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.paused);
     await tester.pump();
@@ -357,7 +352,7 @@ void main() {
     );
     await pumpApp(tester, panel(queues), size: tall);
     await tick(tester);
-    await tester.tap(find.widgetWithText(QioButton, 'Atendido'));
+    await tester.tap(find.byKey(const ValueKey('pill-served')));
     await tick(tester);
     expect(find.text('Desfazer'), findsOneWidget);
     await pumpApp(tester, const Scaffold(), size: tall);
@@ -374,7 +369,7 @@ void main() {
     )..finishError = FirebaseException(plugin: 'test', code: 'unavailable');
     await pumpApp(tester, panel(queues), size: tall);
     await tick(tester);
-    await tester.tap(find.widgetWithText(QioButton, 'Atendido'));
+    await tester.tap(find.byKey(const ValueKey('pill-served')));
     await tick(tester);
     await pumpApp(tester, const Scaffold(), size: tall);
     await tick(tester);
@@ -405,7 +400,7 @@ void main() {
       size: tall,
     );
     await tick(tester);
-    await tester.tap(find.widgetWithText(QioButton, 'Atendido'));
+    await tester.tap(find.byKey(const ValueKey('pill-served')));
     await tick(tester);
     operators.access.add(false);
     await tester.runAsync(() => Future<void>.delayed(Duration.zero));
@@ -422,7 +417,7 @@ void main() {
     );
     await pumpApp(tester, panel(queues), size: tall);
     await tick(tester);
-    await tester.tap(find.widgetWithText(QioButton, 'Atendido'));
+    await tester.tap(find.byKey(const ValueKey('pill-served')));
     await tick(tester);
     tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.inactive);
     await tester.pump();
@@ -439,18 +434,18 @@ void main() {
     )..finishError = FirebaseException(plugin: 'test', code: 'unavailable');
     await pumpApp(tester, panel(queues), size: tall);
     await tick(tester);
-    await tester.tap(find.widgetWithText(QioButton, 'Atendido'));
+    await tester.tap(find.byKey(const ValueKey('pill-served')));
     await tick(tester);
-    expect(find.text('CHAMANDO AGORA'), findsNothing);
+    expect(find.text('Chamando agora'), findsNothing);
     await tester.pump(const Duration(seconds: 5));
     await tick(tester);
-    expect(find.text('CHAMANDO AGORA'), findsOneWidget);
+    expect(find.text('Chamando agora'), findsOneWidget);
     expect(
       find.text('Sem conexão. Verifique a internet e tente novamente.'),
       findsOneWidget,
     );
     queues.finishError = null;
-    await tester.tap(find.widgetWithText(QioButton, 'Atendido'));
+    await tester.tap(find.byKey(const ValueKey('pill-served')));
     await tick(tester);
     await tester.pump(const Duration(seconds: 6));
     expect(queues.calls, contains('served:e1'));
@@ -464,13 +459,13 @@ void main() {
     )..finishGate = Completer<void>().future;
     await pumpApp(tester, panel(queues), size: tall);
     await tick(tester);
-    await tester.tap(find.widgetWithText(QioButton, 'Atendido'));
+    await tester.tap(find.byKey(const ValueKey('pill-served')));
     await tick(tester);
     await tester.pump(const Duration(seconds: 5));
-    expect(find.text('CHAMANDO AGORA'), findsNothing);
+    expect(find.text('Chamando agora'), findsNothing);
     await tester.pump(const Duration(seconds: 10));
     await tick(tester);
-    expect(find.text('CHAMANDO AGORA'), findsOneWidget);
+    expect(find.text('Chamando agora'), findsOneWidget);
     expect(
       find.text('Sem conexão. Verifique a internet e tente novamente.'),
       findsOneWidget,

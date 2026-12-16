@@ -22,6 +22,12 @@ colors:
   glass-tint-night: "#161D29C7"
   glass-edge: "#0F172A1F"
   selected-tint: "#2563EB1A"
+  board: "#0E1726"
+  board-lit: "#60A5FA"
+  board-unlit: "#6B7689"
+  board-text: "#F1F5F9"
+  board-muted: "#A3AEC2"
+  board-edge: "#2A3547"
 typography:
   page-title:
     fontFamily: "Inter, system-ui, sans-serif"
@@ -31,6 +37,12 @@ typography:
   panel-number:
     fontFamily: "Barlow Semi Condensed, Inter, sans-serif"
     fontSize: "32px"
+    fontWeight: 600
+    lineHeight: 1
+    fontFeature: "tnum"
+  board-number:
+    fontFamily: "Barlow Semi Condensed, Inter, sans-serif"
+    fontSize: "96px"
     fontWeight: 600
     lineHeight: 1
     fontFeature: "tnum"
@@ -100,6 +112,16 @@ components:
   panel-number-lit:
     textColor: "{colors.lit-blue}"
     typography: "{typography.panel-number}"
+  call-board:
+    backgroundColor: "{colors.board}"
+    textColor: "{colors.board-text}"
+    rounded: "{rounded.block}"
+    padding: "18px 12px 12px 20px"
+  action-pill:
+    backgroundColor: "{colors.glass-tint}"
+    rounded: "{rounded.pill}"
+    height: "64px"
+    padding: "6px"
   panel-number-unlit:
     textColor: "{colors.unlit}"
     typography: "{typography.panel-number}"
@@ -115,14 +137,15 @@ A lista de filas do dono é um painel de senhas de guichê: o número de quem es
 
 O mundo é material de balcão: chão cinza-frio, células brancas coladas em blocos e separadas por fio de 1 px, numeral condensado tabular. O vidro existe só na pílula flutuante de navegação, que paira sobre a lista; nada mais no app é translúcido. Este mundo substitui "O Balcão Calmo" e recusa o padrão da categoria: cards brancos altos com badge colorido e botões dentro de cada card.
 
-**Estado da migração.** Só o shell (barra de vidro + abas) e a aba Filas (`home_screen.dart`, `widgets/shell/`) estão construídos neste mundo. Painel da fila, Métricas, Conta e a web do cliente (`web/src/styles.css`) ainda usam os tokens anteriores (`background`, `surface`, `card`, `gray*` de `QioPalette`; cards com raio próprio) e ganham briefs próprios. Esses tokens antigos não fazem parte deste sistema; não os use em superfície nova.
+**Estado da migração.** O shell (barra de vidro + abas), a aba Filas (`home_screen.dart`, `widgets/shell/`) e o painel da fila (`queue_panel_screen.dart`, `widgets/queue_panel/call_board.dart`, `waiting_tile.dart`, `queue_action_bar.dart`) estão construídos neste mundo. Configurações, Métricas, Conta e a web do cliente (`web/src/styles.css`) ainda usam os tokens anteriores (`background`, `surface`, `card`, `gray*` de `QioPalette`; cards com raio próprio) e ganham briefs próprios. Esses tokens antigos não fazem parte deste sistema; não os use em superfície nova.
 
 **Key Characteristics:**
 - O numeral de espera é o maior elemento de cada linha, sempre tabular.
 - Aceso/apagado é o único uso de azul na lista.
 - Células coladas em blocos de 14 px, nunca cards soltos.
 - Estado = lâmpada (forma) + texto; cor nunca sozinha.
-- Vidro só na barra inferior, sólido com alto contraste.
+- Vidro só nas pílulas flutuantes inferiores (abas, seleção, ação do painel), sólido com alto contraste.
+- No painel da fila, a senha chamada é o maior objeto da tela, num bloco escuro.
 
 ## Colors
 
@@ -139,6 +162,9 @@ Neutros frios de guichê com um único acento: o azul Qio, que acende números e
 - **Apagado** (#7B8494; noite #8A93A5): numeral zero, lâmpada apagada e trilho da escala.
 - **Tinta** (#111827) e **Ardósia** (#5B6472): nome da fila e textos de apoio.
 - **Texto de estado**: aberta #047857, pausada #92400E, fechada #B91C1C (noite #34D399 / #FBBF24 / #FCA5A5), sempre junto da lâmpada.
+
+### Bloco de chamada
+Único campo escuro do app, igual nos dois temas: **Painel** (#0E1726), senha **acesa** (#60A5FA, chamada) ou **apagada** (#6B7689, próxima senha), texto #F1F5F9 e apoio #A3AEC2; contorno #2A3547 nos botões e no fio interno. No tema escuro o bloco ganha fio de 1 px (`line`) para se separar do chão.
 
 ### Cor da fila
 As 8 cores de `brand_palette.dart` (`brandColor`) aparecem só como tique de 4×28 px na borda inicial da célula e como barra de 4 px no cabeçalho do grupo (`colorHex`). Nunca preenchem a célula.
@@ -171,7 +197,7 @@ A lista é plana: profundidade vem só do contraste chão/célula e do fio. A ú
 **Shadow Vocabulary**
 - **bar-float** (blur 16, sombra baixa e difusa): só a pílula de vidro e o botão Criar fila acoplado.
 
-**The Um Vidro Rule.** Vidro (blur 24, tinta 78%, fio claro de borda) existe só na barra inferior e na barra de seleção. Com `MediaQuery.highContrast` a barra vira sólida (sem blur). Nenhum card, sheet ou cabeçalho usa vidro.
+**The Um Vidro Rule.** Vidro (blur 24, tinta 78%, fio claro de borda) existe só nas pílulas flutuantes inferiores: barra de abas, barra de seleção e pílula de ação do painel da fila. Com `MediaQuery.highContrast` a barra vira sólida (sem blur). Nenhum card, sheet ou cabeçalho usa vidro.
 
 ## Shapes
 
@@ -187,6 +213,12 @@ Raio 14 px para blocos de grupo, 20 px no topo de bottom sheets, pílula (metade
 
 **Linha de fila.** 64 dp, toque abre o painel; pausar e QR no menu da linha; long-press entra em seleção (fundo `selected-tint`, 150 ms). Rótulo falado reúne nome, estado e espera.
 
+**Bloco de chamada (painel da fila).** Raio 14, campo #0E1726. Rótulo de estado 13/500 em tom de apoio ("Chamando agora", "Próxima senha"; nenhum com a fila fechada), senha Barlow SC 600 de 96 (acesa quando chamada, apagada quando é a próxima), nome 18/600, tempo 13 e uma faixa reservada de 48 dp: "Chamar de novo" + ligar com alguém chamado, ou a linha de meta em risco quando ocioso (a altura não muda ao chamar). A senha troca no lugar: sai para cima e entra por baixo em 220 ms, com a cor indo de apagada para acesa; zero com `disableAnimations`.
+
+**Pílula de ação (painel da fila).** Mesma pílula de vidro da barra. Sem chamado: "Chamar próximo" azul cheio. Com chamado: "Não compareceu" (texto) + "Atendido" (azul cheio). Fila fechada: "Reabrir" só para o dono. Em telas ≥ 900 dp ela deixa de flutuar, perde o vidro (vira célula sólida com fio) e fica sob o bloco, na coluna da esquerda.
+
+**Linha de senha.** 64 dp em bloco de 14 com fio: senha em Barlow 22 à esquerda (acesa se a pessoa está em atendimento), nome 15/500 e "Esperando há N min" / horário / "Adicionada no balcão". Toque abre a sheet de ações (Chamar agora, Mover para o fim, Ligar); a linha não tem botões.
+
 **Lâmpada de estado.** Círculo pequeno + texto: cheia (aberta), tracejada em 4 arcos (pausada), contorno apagado (fechada).
 
 ## Do's and Don'ts
@@ -199,7 +231,8 @@ Raio 14 px para blocos de grupo, 20 px no topo de bottom sheets, pílula (metade
 - **Do** cair para barra sólida com alto contraste e cortar animações com `disableAnimations`.
 
 ### Don't:
-- **Don't** usar vidro fora da barra inferior.
+- **Don't** usar vidro fora das pílulas flutuantes inferiores.
+- **Don't** usar o campo escuro do bloco de chamada em outra superfície.
 - **Don't** colocar botões de ação dentro de cada linha; ações ficam no menu ou na barra.
 - **Don't** comunicar estado só por cor: lâmpada e texto juntos.
 - **Don't** reintroduzir cards soltos com badge colorido para filas.

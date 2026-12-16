@@ -563,8 +563,7 @@ Sempre rode lint + analyze + test antes de dar uma tarefa como concluída (ver
 - **Chip, contagem e ação em lote (#241, #242):** `GroupChip` (`widgets/group_chip.dart`) mostra o
   nome do grupo no card da home só na lista plana (nunca dentro de seção, que já tem o nome no
   cabeçalho; a busca hoje mantém as seções, então na prática o chip da home só aparece se a lista
-  plana voltar a ter filas agrupadas) e no topo do corpo do painel do **dono** (`PanelGroupChip`
-  assina `watchGroups`; operador, `groupId` órfão ou erro de leitura = sem chip). `GroupsScreen`
+  plana voltar a ter filas agrupadas) e, no painel do **dono**, o nome do grupo vira subtítulo ao lado da lâmpada (`QueuePanelTitle`; operador, `groupId` órfão ou erro de leitura = sem nome). `GroupsScreen`
   mostra "N filas"/"1 fila"/"Sem filas" por grupo (conta `watchOwnerQueues` por `resolveGroupId`;
   sem a contagem disponível some o texto) e o diálogo de exclusão diz "N filas ficarão sem grupo"
   (zero ou contagem indisponível = texto antigo).
@@ -971,6 +970,17 @@ operador segue restrita a `served`/`no_show`. O app conta `left` como
   ligar `minInstances: 1` **no `syncPublicTicket`** (agora é o dono do caminho), não em função
   nova. `onQueueAdvanced` ainda lê todas as entries `waiting` (índice `status`) a cada saída da
   espera; filas grandes (>1000 waiting) deveriam trocar por consulta limitada em futuro trabalho.
+
+## Painel da fila (redesign "Painel de senha")
+
+- Brief em `docs/redesign/brief-painel.md`, contrato em `.impeccable/surfaces/`. Topo: nome + lâmpada
+  (dono toca e abre a sheet de estado) + grupo, "Adicionar pessoa" e menu ⋮ (QR, Histórico, Operadores,
+  Configurações, Pausar/Fechar). `CallBoard` (bloco escuro, cores `QioColors.board*`): senha chamada
+  acesa ou próxima senha apagada; meta em risco é uma linha dentro dele (`GoalRiskBanner(onBoard: true)`).
+  `QueueActionBar` é a pílula de vidro (chaves `pill-call-next`, `pill-served`, `pill-no-show`,
+  `pill-reopen`); ≥ 900 dp ela fica sob o bloco, na coluna esquerda. Linhas (`WaitingTile`) abrem a
+  sheet `showEntryActions` (chaves `entry-row-<id>`, `entry-action-*`). "Excluir fila" fica no fim de
+  Configurações (`QueueSettingsExit.deleted` fecha o painel). Configurações não aparecem mais no painel.
 
 ## Gotchas
 

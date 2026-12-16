@@ -2,7 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:qio_app/models/queue_entry.dart';
 import 'package:qio_app/services/phone_call.dart';
-import 'package:qio_app/widgets/queue_panel/current_called_card.dart';
+import 'package:qio_app/models/queue.dart';
+import 'package:qio_app/widgets/queue_panel/call_board.dart';
 import 'package:qio_app/widgets/queue_panel/waiting_tile.dart';
 
 import '../helpers/pump_app.dart';
@@ -40,7 +41,14 @@ void main() {
 
   group('WaitingTile', () {
     testWidgets('without phone shows no call button', (tester) async {
-      await pumpApp(tester, Scaffold(body: WaitingTile(entry: entry())));
+      await pumpApp(
+        tester,
+        Scaffold(
+          body: WaitingTile(entry: entry(), actions: const []),
+        ),
+      );
+      await tester.tap(find.byType(WaitingTile));
+      await tester.pumpAndSettle();
       expect(find.byIcon(Icons.phone_outlined), findsNothing);
     });
 
@@ -51,6 +59,7 @@ void main() {
         Scaffold(
           body: WaitingTile(
             entry: entry(phone: '(11) 99999-9999'),
+            actions: const [],
             launcher: (u) async {
               calls.add(u);
               return true;
@@ -58,9 +67,12 @@ void main() {
           ),
         ),
       );
+      await tester.tap(find.byType(WaitingTile));
+      await tester.pumpAndSettle();
       expect(find.text('(11) 99999-9999'), findsOneWidget);
-      expect(find.byTooltip('Ligar para Ana'), findsOneWidget);
-      final size = tester.getSize(find.byType(IconButton));
+      final size = tester.getSize(
+        find.byKey(const ValueKey('entry-action-phone')),
+      );
       expect(size.width, greaterThanOrEqualTo(48));
       expect(size.height, greaterThanOrEqualTo(48));
       await tester.tap(find.byIcon(Icons.phone_outlined));
@@ -75,10 +87,13 @@ void main() {
         Scaffold(
           body: WaitingTile(
             entry: entry(phone: '(11) 99999-9999'),
+            actions: const [],
             launcher: (_) async => false,
           ),
         ),
       );
+      await tester.tap(find.byType(WaitingTile));
+      await tester.pumpAndSettle();
       await tester.tap(find.byIcon(Icons.phone_outlined));
       await tester.pump();
       expect(find.text('Não foi possível abrir o discador'), findsOneWidget);
@@ -90,24 +105,28 @@ void main() {
         Scaffold(
           body: WaitingTile(
             entry: entry(phone: '(11) 99999-9999'),
+            actions: const [],
             launcher: (_) async => throw Exception('x'),
           ),
         ),
       );
+      await tester.tap(find.byType(WaitingTile));
+      await tester.pumpAndSettle();
       await tester.tap(find.byIcon(Icons.phone_outlined));
       await tester.pump();
       expect(find.text('Não foi possível abrir o discador'), findsOneWidget);
     });
   });
 
-  group('CurrentCalledCard', () {
+  group('CallBoard', () {
     testWidgets('without phone has no call button', (tester) async {
       await pumpApp(
         tester,
         Scaffold(
-          body: CurrentCalledCard(
-            entry: entry(status: EntryStatus.called),
-            queueId: 'q1',
+          body: CallBoard(
+            status: QueueStatus.open,
+            isOwner: true,
+            current: entry(status: EntryStatus.called),
           ),
         ),
       );
@@ -119,9 +138,13 @@ void main() {
       await pumpApp(
         tester,
         Scaffold(
-          body: CurrentCalledCard(
-            entry: entry(phone: '(11) 99999-9999', status: EntryStatus.called),
-            queueId: 'q1',
+          body: CallBoard(
+            status: QueueStatus.open,
+            isOwner: true,
+            current: entry(
+              phone: '(11) 99999-9999',
+              status: EntryStatus.called,
+            ),
             launcher: (u) async {
               calls.add(u);
               return true;
@@ -129,7 +152,6 @@ void main() {
           ),
         ),
       );
-      expect(find.text('(11) 99999-9999'), findsOneWidget);
       await tester.tap(find.byTooltip('Ligar para Ana'));
       await tester.pump();
       expect(calls.single.toString(), 'tel:11999999999');

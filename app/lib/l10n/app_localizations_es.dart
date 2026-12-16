@@ -514,7 +514,7 @@ class AppLocalizationsEs extends AppLocalizations {
       'La fila está cerrada. Espera a que el dueño la reabra.';
 
   @override
-  String get servingByOthers => 'EN ATENCIÓN POR OTROS';
+  String get servingByOthers => 'En atención por otros';
 
   @override
   String get finishService => 'Finalizar atención';
@@ -526,7 +526,7 @@ class AppLocalizationsEs extends AppLocalizations {
   String get noShow => 'No se presentó';
 
   @override
-  String get upNext => 'PRÓXIMOS EN LA FILA';
+  String get upNext => 'En la fila';
 
   @override
   String get nobodyInQueue => 'Nadie en la fila';
@@ -572,7 +572,7 @@ class AppLocalizationsEs extends AppLocalizations {
   String get callNextHint => 'Toca \"Llamar al siguiente\" para comenzar';
 
   @override
-  String get callingNow => 'LLAMANDO AHORA';
+  String get callingNow => 'Llamando ahora';
 
   @override
   String waitTileSubtitle(int ticket, int minutes) {
@@ -1688,7 +1688,7 @@ class AppLocalizationsEs extends AppLocalizations {
   }
 
   @override
-  String get manualBadge => 'Mostrador';
+  String get manualBadge => 'Agregada en el mostrador';
 
   @override
   String get manualAddQueueFull => 'La fila está llena en este momento.';
@@ -3591,4 +3591,54 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get navLabel => 'Navegación principal';
+
+  @override
+  String get nextTicketLabel => 'Próximo turno';
+
+  @override
+  String get boardClosedLabel => 'FILA CERRADA';
+
+  @override
+  String calledAgo(int minutes) {
+    String _temp0 = intl.Intl.pluralLogic(
+      minutes,
+      locale: localeName,
+      other: 'Llamado hace $minutes min',
+      one: 'Llamado hace 1 min',
+      zero: 'Llamado ahora',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String waitingFor(int minutes) {
+    String _temp0 = intl.Intl.pluralLogic(
+      minutes,
+      locale: localeName,
+      other: 'Esperando hace $minutes min',
+      one: 'Esperando hace 1 min',
+      zero: 'Acaba de entrar',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get queueStatusSheetTitle => 'Estado de la fila';
+
+  @override
+  String entryActionsTitle(int ticket, String name) {
+    return 'Turno $ticket · $name';
+  }
+
+  @override
+  String get callPersonAction => 'Llamar por teléfono';
+
+  @override
+  String ticketSpoken(int ticket) {
+    return 'turno $ticket';
+  }
+
+  @override
+  String get tourPanelMenuBody =>
+      'Toca ⋮ y luego \"Código QR de la fila\" para mostrarlo a los clientes. Entran sin instalar nada.';
 }

@@ -513,7 +513,7 @@ class AppLocalizationsEn extends AppLocalizations {
       'The queue is closed. Wait for the owner to reopen it.';
 
   @override
-  String get servingByOthers => 'BEING SERVED BY OTHERS';
+  String get servingByOthers => 'Being served by others';
 
   @override
   String get finishService => 'Finish service';
@@ -525,7 +525,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get noShow => 'No-show';
 
   @override
-  String get upNext => 'UP NEXT';
+  String get upNext => 'In line';
 
   @override
   String get nobodyInQueue => 'Nobody in the queue';
@@ -571,7 +571,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get callNextHint => 'Tap \"Call next\" to get started';
 
   @override
-  String get callingNow => 'NOW CALLING';
+  String get callingNow => 'Now calling';
 
   @override
   String waitTileSubtitle(int ticket, int minutes) {
@@ -1684,7 +1684,7 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get manualBadge => 'Counter';
+  String get manualBadge => 'Added at the counter';
 
   @override
   String get manualAddQueueFull => 'The queue is full right now.';
@@ -3578,4 +3578,54 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get navLabel => 'Main navigation';
+
+  @override
+  String get nextTicketLabel => 'Next ticket';
+
+  @override
+  String get boardClosedLabel => 'QUEUE CLOSED';
+
+  @override
+  String calledAgo(int minutes) {
+    String _temp0 = intl.Intl.pluralLogic(
+      minutes,
+      locale: localeName,
+      other: 'Called $minutes min ago',
+      one: 'Called 1 min ago',
+      zero: 'Called just now',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String waitingFor(int minutes) {
+    String _temp0 = intl.Intl.pluralLogic(
+      minutes,
+      locale: localeName,
+      other: 'Waiting $minutes min',
+      one: 'Waiting 1 min',
+      zero: 'Just joined',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get queueStatusSheetTitle => 'Queue status';
+
+  @override
+  String entryActionsTitle(int ticket, String name) {
+    return 'Ticket $ticket · $name';
+  }
+
+  @override
+  String get callPersonAction => 'Call';
+
+  @override
+  String ticketSpoken(int ticket) {
+    return 'ticket $ticket';
+  }
+
+  @override
+  String get tourPanelMenuBody =>
+      'Tap ⋮, then \"Queue QR code\" to show it to customers. They join without installing anything.';
 }

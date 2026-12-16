@@ -24,4 +24,12 @@ class QioColors {
 
   static const Color successStrong = Color(0xFF047857);
   static const Color dangerStrong = Color(0xFFDC2626);
+
+  static const Color board = Color(0xFF0E1726);
+  static const Color boardLit = Color(0xFF60A5FA);
+  static const Color boardUnlit = Color(0xFF6B7689);
+  static const Color boardText = Color(0xFFF1F5F9);
+  static const Color boardMuted = Color(0xFFA3AEC2);
+  static const Color boardEdge = Color(0xFF2A3547);
+  static const Color boardWarning = Color(0xFFFBBF24);
 }

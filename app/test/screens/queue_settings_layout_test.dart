@@ -4,7 +4,7 @@ import 'package:qio_app/models/queue_entry.dart';
 import 'package:qio_app/screens/queue_panel_screen.dart';
 import 'package:qio_app/screens/queue_settings_screen.dart';
 import 'package:qio_app/widgets/queue_panel/alerts_tile.dart';
-import 'package:qio_app/widgets/queue_panel/current_called_card.dart';
+import 'package:qio_app/widgets/queue_panel/call_board.dart';
 import 'package:qio_app/widgets/queue_panel/edit_queue_tile.dart';
 import 'package:qio_app/widgets/queue_panel/operators_tile.dart';
 import 'package:qio_app/widgets/queue_panel/queue_action_bar.dart';
@@ -44,13 +44,13 @@ void main() {
   ) async {
     await pumpApp(tester, panel(), size: const Size(390, 844));
     await tick(tester);
-    expect(find.byType(CurrentCalledCard), findsOneWidget);
+    expect(find.byType(CallBoard), findsOneWidget);
     expect(find.byType(WaitingTile), findsOneWidget);
     expect(find.byType(QueueActionBar), findsOneWidget);
     expect(find.byType(QueueQrCard), findsNothing);
     expect(find.byType(OperatorsTile), findsNothing);
     expect(find.byType(AlertsTile), findsNothing);
-    final cardTop = tester.getTopLeft(find.byType(CurrentCalledCard)).dy;
+    final cardTop = tester.getTopLeft(find.byType(CallBoard)).dy;
     expect(cardTop, lessThan(200));
   });
 
@@ -87,32 +87,17 @@ void main() {
     expect(find.byType(EditQueueTile), findsNothing);
   });
 
-  testWidgets('shortcuts meet the 48dp tap target', (tester) async {
-    await pumpApp(tester, panel(), size: const Size(700, 844));
-    await tick(tester);
-    for (final tip in ['Configurações da fila', 'QR code da fila']) {
-      final size = tester.getSize(
-        find.ancestor(
-          of: find.byTooltip(tip),
-          matching: find.byType(IconButton),
-        ),
-      );
-      expect(size.width, greaterThanOrEqualTo(48));
-      expect(size.height, greaterThanOrEqualTo(48));
-    }
-  });
-
-  testWidgets('wide layout keeps two columns with no shortcuts', (
+  testWidgets('wide layout: call board and action left, list right', (
     tester,
   ) async {
     await pumpApp(tester, panel(), size: const Size(1200, 1000));
     await tick(tester);
-    expect(find.byType(QueueQrCard), findsOneWidget);
-    expect(find.byType(OperatorsTile), findsOneWidget);
-    expect(find.byType(CurrentCalledCard), findsOneWidget);
-    expect(find.byTooltip('Configurações da fila'), findsNothing);
-    final qrX = tester.getTopLeft(find.byType(QueueQrCard)).dx;
-    final cardX = tester.getTopLeft(find.byType(CurrentCalledCard)).dx;
-    expect(cardX, greaterThan(qrX + 300));
+    expect(find.byType(QueueQrCard), findsNothing);
+    expect(find.byType(CallBoard), findsOneWidget);
+    final pill = find.byType(QueueActionBar);
+    expect(pill, findsOneWidget);
+    final boardRect = tester.getRect(find.byType(CallBoard));
+    expect(tester.getTopLeft(pill).dy, greaterThan(boardRect.bottom));
+    expect(tester.getTopLeft(pill).dx, lessThan(boardRect.right));
   });
 }

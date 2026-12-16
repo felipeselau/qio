@@ -50,14 +50,13 @@ void main() {
       await pumpApp(tester, panel(service(4)), size: tall);
       await tick(tester);
       expect(banner, findsOneWidget);
-      expect(find.text('Meta de espera em risco'), findsOneWidget);
       expect(
         tester.widget<Text>(find.byKey(const ValueKey('goal-risk-body'))).data,
         'Com 4 na fila, a espera estimada é de 40 min, acima da meta de 30 min.',
       );
       expect(
         find.text('Sugestão: chame mais um atendente ou abra outro balcão.'),
-        findsOneWidget,
+        findsNothing,
       );
     });
 

@@ -1,28 +1,22 @@
 import 'package:flutter/material.dart';
+
 import '../../l10n/app_localizations.dart';
 import '../../models/queue.dart';
 import '../../models/queue_entry.dart';
-import '../../services/group_service.dart';
 import '../../services/queue_service.dart';
-import '../../theme/qio_text_styles.dart';
-import '../../widgets/group_chip.dart';
-import '../../widgets/qio_card.dart';
-import '../../widgets/qio_empty_state.dart';
 import '../../widgets/qio_responsive_body.dart';
-import '../../widgets/queue_panel/current_called_card.dart';
-import '../../widgets/queue_panel/waiting_tile.dart';
+import '../shell/glass_bar.dart';
 import 'animated_entry_list.dart';
+import 'call_board.dart';
 import 'goal_risk_banner.dart';
 import 'queue_settings_sections.dart';
-import '../../theme/qio_palette.dart';
+import 'waiting_tile.dart';
 
 class QueuePanelBody extends StatelessWidget {
   const QueuePanelBody({
     super.key,
     required this.queueId,
-    required this.queueName,
     required this.isOwner,
-    required this.qrKey,
     required this.isMine,
     this.hiddenIds = const {},
     required this.onServed,
@@ -30,14 +24,12 @@ class QueuePanelBody extends StatelessWidget {
     required this.onCall,
     required this.onMoveToEnd,
     required this.onRecall,
+    this.actionPill,
     this.queues,
-    this.groups,
   });
 
   final String queueId;
-  final String queueName;
   final bool isOwner;
-  final GlobalKey qrKey;
   final bool Function(QueueEntry) isMine;
   final Set<String> hiddenIds;
   final void Function(QueueEntry) onServed;
@@ -45,245 +37,173 @@ class QueuePanelBody extends StatelessWidget {
   final void Function(QueueEntry) onCall;
   final void Function(QueueEntry) onMoveToEnd;
   final void Function(QueueEntry) onRecall;
+  final Widget? actionPill;
   final QueueService? queues;
-  final GroupService? groups;
 
   @override
   Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context);
     final service = queues ?? QueueService.instance;
-    return QioResponsiveBody(
-      maxWidth: 1100,
-      child: StreamBuilder<Queue>(
-        stream: service.watchQueue(queueId),
-        builder: (context, queueSnap) {
-          final groupId = queueSnap.data?.groupId;
-          final content = _content(context, queueSnap, service, l10n);
-          if (!isOwner || groupId == null || groupId.isEmpty) return content;
-          return Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              PanelGroupChip(groupId: groupId, groups: groups),
-              Expanded(child: content),
-            ],
-          );
-        },
+    return StreamBuilder<Queue>(
+      stream: service.watchQueue(queueId),
+      builder: (context, queueSnap) => StreamBuilder<List<QueueEntry>>(
+        stream: service.watchEntries(queueId),
+        builder: (context, snap) => MinuteTicker(
+          builder: (context) =>
+              _layout(context, service, queueSnap.data, snap.data ?? const []),
+        ),
       ),
     );
   }
 
-  Widget _content(
+  Widget _layout(
     BuildContext context,
-    AsyncSnapshot<Queue> queueSnap,
     QueueService service,
-    AppLocalizations l10n,
+    Queue? queue,
+    List<QueueEntry> all,
   ) {
-    final joinUrl = service.queueJoinUrl(queueId);
-    final status = queueSnap.data?.status ?? QueueStatus.open;
-    final maxWaiting = queueSnap.data?.maxWaiting ?? 0;
-    final settings = QueueSettingsSections(
-      queueId: queueId,
-      queueName: queueName,
-      isOwner: isOwner,
-      queue: queueSnap.data,
-      joinUrl: joinUrl,
-      qrKey: qrKey,
-      queues: queues,
-      groups: groups,
-    );
-    if (status == QueueStatus.closed) {
-      final closedCard = [
-        QioCard(
-          child: Padding(
-            padding: const EdgeInsets.symmetric(vertical: 24),
-            child: Column(
-              children: [
-                Text(
-                  l10n.queueClosedTitle,
-                  style: context.qioText.heading3.copyWith(
-                    fontWeight: FontWeight.w600,
-                    color: context.qio.gray700,
-                  ),
-                ),
-                const SizedBox(height: 4),
-                Text(l10n.noServiceInProgress, style: context.qioText.caption),
-              ],
-            ),
-          ),
-        ),
-        const SizedBox(height: 16),
-        Padding(
-          padding: const EdgeInsets.symmetric(vertical: 24),
-          child: Text(
-            isOwner ? l10n.closedOwnerHint : l10n.closedOperatorHint,
-            style: context.qioText.body.copyWith(
-              fontSize: 14,
-              color: context.qio.gray400,
-            ),
-            textAlign: TextAlign.center,
-          ),
-        ),
-      ];
-      return LayoutBuilder(
-        builder: (context, constraints) => ListView(
-          padding: const EdgeInsets.all(16),
-          children: [
-            if (isPanelWide(constraints.maxWidth)) ...[
-              settings,
-              const SizedBox(height: 16),
-            ],
-            ...closedCard,
-          ],
-        ),
-      );
-    }
-    return StreamBuilder<List<QueueEntry>>(
-      stream: service.watchEntries(queueId),
-      builder: (context, snap) {
-        final entries = (snap.data ?? [])
-            .where((e) => !hiddenIds.contains(e.id))
-            .toList();
-        final waiting = entries
-            .where((e) => e.status == EntryStatus.waiting)
-            .toList();
-        final called = entries
-            .where((e) => e.status == EntryStatus.called)
-            .toList();
-        final mine = called.where(isMine).toList();
-        final others = called.where((e) => !isMine(e)).toList();
-        final current = mine.isNotEmpty ? mine.first : null;
+    final l10n = AppLocalizations.of(context);
+    final status = queue?.status ?? QueueStatus.open;
+    final closed = status == QueueStatus.closed;
+    final entries = all.where((e) => !hiddenIds.contains(e.id)).toList();
+    final waiting = closed
+        ? const <QueueEntry>[]
+        : entries.where((e) => e.status == EntryStatus.waiting).toList();
+    final called = closed
+        ? const <QueueEntry>[]
+        : entries.where((e) => e.status == EntryStatus.called).toList();
+    final mine = called.where(isMine).toList();
+    final others = called.where((e) => !isMine(e)).toList();
+    final current = mine.isNotEmpty ? mine.first : null;
+    final maxWaiting = queue?.maxWaiting ?? 0;
 
-        final queueSection = <Widget>[
-          GoalRiskBanner(
-            queueId: queueId,
-            goals: queueSnap.data?.goals,
-            waiting: waiting.length,
-            manualAvgMin: queueSnap.data?.avgServiceMin ?? 10,
-            queues: service,
-          ),
-          AnimatedSwitcher(
-            duration: const Duration(milliseconds: 250),
-            switchInCurve: Curves.easeOut,
-            layoutBuilder: (current, previous) => Stack(
-              fit: StackFit.passthrough,
-              alignment: Alignment.topCenter,
-              children: [...previous, ?current],
-            ),
-            child: CurrentCalledCard(
-              key: ValueKey(current?.id ?? 'none'),
-              entry: current,
+    final board = CallBoard(
+      status: status,
+      isOwner: isOwner,
+      current: current,
+      next: waiting.isEmpty ? null : waiting.first,
+      onRecall: current == null ? null : () => onRecall(current),
+      footer: closed
+          ? null
+          : GoalRiskBanner(
               queueId: queueId,
-              onRecall: current == null ? null : () => onRecall(current),
+              goals: queue?.goals,
+              waiting: waiting.length,
+              manualAvgMin: queue?.avgServiceMin ?? 10,
+              queues: service,
+              onBoard: true,
             ),
-          ),
-          const SizedBox(height: 16),
-          if (others.isNotEmpty) ...[
-            Text(
-              l10n.servingByOthers,
-              style: context.qioText.label.copyWith(
-                fontSize: 14,
-                fontWeight: FontWeight.w600,
-                color: context.qio.gray700,
-              ),
-            ),
-            const SizedBox(height: 12),
-            ...others.map(
-              (e) => WaitingTile(
-                entry: e,
-                trailing: isOwner
-                    ? PopupMenuButton<EntryStatus>(
-                        tooltip: l10n.finishService,
-                        onSelected: (result) => result == EntryStatus.served
-                            ? onServed(e)
-                            : onNoShow(e),
-                        itemBuilder: (_) => [
-                          PopupMenuItem(
-                            value: EntryStatus.served,
-                            child: Text(l10n.served),
+    );
+
+    final lists = <Widget>[
+      if (others.isNotEmpty) ...[
+        SectionHeader(title: l10n.servingByOthers),
+        EntryBlock(
+          child: Column(
+            children: [
+              for (final e in others)
+                WaitingTile(
+                  key: ValueKey('other-${e.id}'),
+                  entry: e,
+                  called: true,
+                  showDivider: e.id != others.last.id,
+                  actions: isOwner
+                      ? [
+                          EntryAction(
+                            key: const ValueKey('entry-action-served'),
+                            label: l10n.served,
+                            icon: Icons.check,
+                            onSelected: () => onServed(e),
                           ),
-                          PopupMenuItem(
-                            value: EntryStatus.noShow,
-                            child: Text(l10n.noShow),
+                          EntryAction(
+                            key: const ValueKey('entry-action-no-show'),
+                            label: l10n.noShow,
+                            icon: Icons.person_off_outlined,
+                            onSelected: () => onNoShow(e),
                           ),
-                        ],
-                      )
-                    : null,
-              ),
-            ),
-            const SizedBox(height: 16),
-          ],
-          if (waiting.isNotEmpty) ...[
-            Row(
-              children: [
-                Expanded(
-                  child: Text(
-                    l10n.upNext,
-                    style: context.qioText.label.copyWith(
-                      fontSize: 14,
-                      fontWeight: FontWeight.w600,
-                      color: context.qio.gray700,
-                    ),
-                  ),
+                        ]
+                      : const [],
                 ),
-                if (maxWaiting > 0)
-                  Text(
-                    l10n.waitingCounter(waiting.length, maxWaiting),
-                    style: context.qioText.caption,
-                  ),
+            ],
+          ),
+        ),
+      ],
+      if (waiting.isNotEmpty) ...[
+        SectionHeader(
+          title: l10n.upNext,
+          count: waiting.length,
+          trailing: maxWaiting > 0
+              ? l10n.waitingCounter(waiting.length, maxWaiting)
+              : null,
+        ),
+        EntryBlock(
+          child: AnimatedEntryList(
+            entries: waiting,
+            itemBuilder: (context, e) => WaitingTile(
+              entry: e,
+              showDivider: e.id != waiting.last.id,
+              actions: [
+                EntryAction(
+                  key: const ValueKey('entry-action-call'),
+                  label: l10n.callNow,
+                  icon: Icons.campaign_outlined,
+                  onSelected: () => onCall(e),
+                ),
+                EntryAction(
+                  key: const ValueKey('entry-action-move'),
+                  label: l10n.moveToEnd,
+                  icon: Icons.low_priority,
+                  onSelected: () => onMoveToEnd(e),
+                ),
               ],
             ),
-            const SizedBox(height: 12),
-            AnimatedEntryList(
-              entries: waiting,
-              itemBuilder: (context, e) => WaitingTile(
-                entry: e,
-                trailing: PopupMenuButton<String>(
-                  tooltip: l10n.moreActions,
-                  onSelected: (v) => v == 'call' ? onCall(e) : onMoveToEnd(e),
-                  itemBuilder: (_) => [
-                    PopupMenuItem(value: 'call', child: Text(l10n.callNow)),
-                    PopupMenuItem(value: 'move', child: Text(l10n.moveToEnd)),
-                  ],
+          ),
+        ),
+      ],
+    ];
+
+    final pillSpace =
+        glassBarHeight +
+        glassBarGap +
+        MediaQuery.paddingOf(context).bottom +
+        16;
+
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        if (isPanelWide(constraints.maxWidth)) {
+          return QioResponsiveBody(
+            maxWidth: 1100,
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                SizedBox(
+                  width: 400,
+                  child: ListView(
+                    padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
+                    children: [
+                      board,
+                      if (actionPill != null) ...[
+                        const SizedBox(height: 12),
+                        actionPill!,
+                      ],
+                    ],
+                  ),
                 ),
-              ),
-            ),
-          ] else
-            QioCard(
-              child: QioEmptyState(
-                icon: Icons.hourglass_empty,
-                title: l10n.nobodyInQueue,
-                message: l10n.nobodyInQueueHint,
-                compact: true,
-              ),
-            ),
-        ];
-        return LayoutBuilder(
-          builder: (context, constraints) {
-            if (isPanelWide(constraints.maxWidth)) {
-              return Row(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  SizedBox(
-                    width: 400,
-                    child: ListView(
-                      padding: const EdgeInsets.all(16),
-                      children: [settings],
-                    ),
+                Expanded(
+                  child: ListView(
+                    padding: const EdgeInsets.fromLTRB(8, 0, 16, 24),
+                    children: lists,
                   ),
-                  Expanded(
-                    child: ListView(
-                      padding: const EdgeInsets.fromLTRB(0, 16, 16, 16),
-                      children: queueSection,
-                    ),
-                  ),
-                ],
-              );
-            }
-            return ListView(
-              padding: const EdgeInsets.all(16),
-              children: queueSection,
-            );
-          },
+                ),
+              ],
+            ),
+          );
+        }
+        return QioResponsiveBody(
+          maxWidth: 600,
+          child: ListView(
+            padding: EdgeInsets.fromLTRB(16, 8, 16, pillSpace),
+            children: [board, ...lists],
+          ),
         );
       },
     );

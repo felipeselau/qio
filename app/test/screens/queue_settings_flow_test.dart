@@ -8,7 +8,7 @@ import 'package:qio_app/models/queue_entry.dart';
 import 'package:qio_app/screens/queue_panel_screen.dart';
 import 'package:qio_app/screens/queue_settings_screen.dart';
 import 'package:qio_app/widgets/queue_panel/alerts_tile.dart';
-import 'package:qio_app/widgets/queue_panel/current_called_card.dart';
+import 'package:qio_app/widgets/queue_panel/call_board.dart';
 import 'package:qio_app/widgets/queue_panel/operators_tile.dart';
 import 'package:qio_app/widgets/queue_panel/panel_notices.dart';
 import 'package:qio_app/widgets/queue_panel/queue_qr_card.dart';
@@ -148,7 +148,7 @@ void main() {
           );
           await tick(tester);
           expect(tester.takeException(), isNull);
-          expect(find.byType(CurrentCalledCard), findsOneWidget);
+          expect(find.byType(CallBoard), findsOneWidget);
           expect(
             find.descendant(
               of: find.byType(AppBar),
@@ -179,7 +179,7 @@ void main() {
     expect(find.text('Fechar'), findsOneWidget);
   });
 
-  testWidgets('closed queue on phone hides settings, wide shows them', (
+  testWidgets('closed queue keeps settings out of the panel at any width', (
     tester,
   ) async {
     await pumpApp(
@@ -206,8 +206,8 @@ void main() {
     );
     await tick(tester);
     expect(find.text('Fila fechada'), findsOneWidget);
-    expect(find.byType(QueueQrCard), findsOneWidget);
-    expect(find.byType(AlertsTile), findsOneWidget);
+    expect(find.byType(QueueQrCard), findsNothing);
+    expect(find.byType(AlertsTile), findsNothing);
   });
 
   testWidgets('paused queue on phone still shows the list first', (
@@ -219,7 +219,7 @@ void main() {
       size: const Size(390, 900),
     );
     await tick(tester);
-    expect(find.byType(CurrentCalledCard), findsOneWidget);
+    expect(find.byType(CallBoard), findsOneWidget);
     expect(find.byType(WaitingTile), findsOneWidget);
     expect(find.byType(QueueQrCard), findsNothing);
 
@@ -229,15 +229,14 @@ void main() {
       size: const Size(1200, 1000),
     );
     await tick(tester);
-    expect(find.byType(QueueQrCard), findsOneWidget);
-    expect(find.byType(CurrentCalledCard), findsOneWidget);
+    expect(find.byType(QueueQrCard), findsNothing);
+    expect(find.byType(CallBoard), findsOneWidget);
   });
 
-  testWidgets('tour points at the settings target when QR is unavailable', (
+  testWidgets('tour points at the menu and then at the call action', (
     tester,
   ) async {
-    final qrKey = GlobalKey();
-    final settingsKey = GlobalKey();
+    final menuKey = GlobalKey();
     final callKey = GlobalKey();
     late AppLocalizations l10n;
     Widget host(List<Widget> children) => Builder(
@@ -246,16 +245,16 @@ void main() {
         return Column(children: children);
       },
     );
-    await pumpApp(tester, host([SizedBox(key: settingsKey)]));
-    var steps = panelTourSteps(l10n, qrKey, settingsKey, callKey);
-    expect(steps.first.key, settingsKey);
-    expect(steps.first.title, l10n.tourPanelSettingsTitle);
+    await pumpApp(tester, host([SizedBox(key: callKey)]));
+    var steps = panelTourSteps(l10n, menuKey, callKey);
+    expect(steps.single.key, callKey);
     await pumpApp(
       tester,
-      host([SizedBox(key: qrKey), SizedBox(key: settingsKey)]),
+      host([SizedBox(key: menuKey), SizedBox(key: callKey)]),
     );
-    steps = panelTourSteps(l10n, qrKey, settingsKey, callKey);
-    expect(steps.first.key, qrKey);
-    expect(steps.first.title, l10n.tourPanelQrTitle);
+    steps = panelTourSteps(l10n, menuKey, callKey);
+    expect(steps.first.key, menuKey);
+    expect(steps.first.body, l10n.tourPanelMenuBody);
+    expect(steps.last.key, callKey);
   });
 }

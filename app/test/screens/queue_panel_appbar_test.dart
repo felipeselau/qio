@@ -57,8 +57,7 @@ void main() {
           await tick(tester);
           expect(tester.takeException(), isNull);
           expect(find.byTooltip('Adicionar pessoa'), findsOneWidget);
-          final compact = width < 600 || scale > 1.2;
-          expect(appBarMenu, compact ? findsOneWidget : findsNothing);
+          expect(appBarMenu, findsOneWidget);
         });
       }
     }
@@ -147,15 +146,22 @@ void main() {
     expect(find.text('Pausar'), findsNothing);
   });
 
-  testWidgets('a partir de 600 dp as ações ficam visíveis como antes', (
+  testWidgets('menu do dono leva a QR, histórico, operadores e configurações', (
     tester,
   ) async {
     await pumpApp(tester, panel(service()), size: const Size(700, 900));
     await tick(tester);
-    expect(find.byTooltip('QR code da fila'), findsOneWidget);
-    expect(find.byTooltip('Configurações da fila'), findsOneWidget);
-    expect(find.byTooltip('Histórico'), findsOneWidget);
-    expect(find.text('Pausar'), findsOneWidget);
+    await tester.tap(appBarMenu);
+    await tester.pumpAndSettle();
+    for (final label in [
+      'QR code da fila',
+      'Histórico',
+      'Operadores',
+      'Configurações da fila',
+      'Pausar',
+    ]) {
+      expect(find.text(label), findsOneWidget, reason: label);
+    }
   });
 
   testWidgets('alvos de toque da AppBar têm pelo menos 48 dp', (tester) async {
@@ -168,25 +174,19 @@ void main() {
     }
   });
 
-  testWidgets('badge vira ponto com Semantics quando falta espaço', (
+  testWidgets('estado da fila usa lâmpada e texto; dono abre a sheet', (
     tester,
   ) async {
-    await pumpApp(
-      tester,
-      Align(
-        alignment: Alignment.topLeft,
-        child: SizedBox(
-          width: 60,
-          child: QueuePanelTitle(
-            queueId: 'q1',
-            queueName: 'Padaria',
-            queues: service(),
-          ),
-        ),
-      ),
-    );
+    final queues = service();
+    await pumpApp(tester, panel(queues), size: const Size(390, 900));
     await tick(tester);
-    expect(find.text('Aberta'), findsNothing);
-    expect(find.bySemanticsLabel('Aberta'), findsOneWidget);
+    expect(find.text('Aberta'), findsOneWidget);
+    expect(find.byKey(const ValueKey('lamp-open')), findsWidgets);
+    await tester.tap(find.byKey(const ValueKey('panel-status')));
+    await tester.pumpAndSettle();
+    expect(find.text('Estado da fila'), findsOneWidget);
+    await tester.tap(find.byKey(const ValueKey('status-option-closed')));
+    await tester.pumpAndSettle();
+    expect(find.byType(Dialog), findsWidgets);
   });
 }

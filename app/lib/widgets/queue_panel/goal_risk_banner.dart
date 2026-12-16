@@ -19,6 +19,7 @@ class GoalRiskBanner extends StatefulWidget {
     required this.waiting,
     required this.manualAvgMin,
     this.queues,
+    this.onBoard = false,
   });
 
   final String queueId;
@@ -26,6 +27,7 @@ class GoalRiskBanner extends StatefulWidget {
   final int waiting;
   final int manualAvgMin;
   final QueueService? queues;
+  final bool onBoard;
 
   @override
   State<GoalRiskBanner> createState() => _GoalRiskBannerState();
@@ -83,6 +85,44 @@ class _GoalRiskBannerState extends State<GoalRiskBanner> {
     );
     if (!waitGoalAtRisk(est, goals)) return const SizedBox.shrink();
     final l10n = AppLocalizations.of(context);
+    if (widget.onBoard) {
+      return Semantics(
+        liveRegion: true,
+        container: true,
+        child: Container(
+          key: const ValueKey('goal-risk-banner'),
+          margin: const EdgeInsets.only(right: 8),
+          padding: const EdgeInsets.only(top: 10),
+          decoration: const BoxDecoration(
+            border: Border(top: BorderSide(color: QioColors.boardEdge)),
+          ),
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              const ExcludeSemantics(
+                child: Icon(
+                  Icons.warning_amber_rounded,
+                  size: 20,
+                  color: QioColors.boardWarning,
+                ),
+              ),
+              const SizedBox(width: 10),
+              Expanded(
+                child: Text(
+                  l10n.goalRiskBody(widget.waiting, est, goals.maxWaitMin!),
+                  key: const ValueKey('goal-risk-body'),
+                  style: context.qioText.body.copyWith(
+                    fontSize: 13,
+                    height: 1.35,
+                    color: QioColors.boardText,
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ),
+      );
+    }
     final color = biBarColor(context, QioColors.warning);
     return Padding(
       padding: const EdgeInsets.only(bottom: 16),
