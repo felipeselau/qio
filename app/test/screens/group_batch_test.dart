@@ -164,22 +164,22 @@ void main() {
 
     testWidgets('panel shows the group chip for the owner', (tester) async {
       await pumpPanel(tester, panelQueues(groupId: 'g1'));
-      expect(find.widgetWithText(GroupChip, 'Loja Centro'), findsOneWidget);
+      expect(find.textContaining('Loja Centro'), findsOneWidget);
     });
 
     testWidgets('panel without group shows no chip', (tester) async {
       await pumpPanel(tester, panelQueues());
-      expect(find.byType(GroupChip), findsNothing);
+      expect(find.byKey(const ValueKey('panel-group-name')), findsNothing);
     });
 
     testWidgets('orphan group id shows no chip', (tester) async {
       await pumpPanel(tester, panelQueues(groupId: 'gone'));
-      expect(find.byType(GroupChip), findsNothing);
+      expect(find.byKey(const ValueKey('panel-group-name')), findsNothing);
     });
 
     testWidgets('operator never sees the group', (tester) async {
       await pumpPanel(tester, panelQueues(groupId: 'g1'), isOwner: false);
-      expect(find.byType(GroupChip), findsNothing);
+      expect(find.byKey(const ValueKey('panel-group-name')), findsNothing);
     });
   });
 

@@ -1015,7 +1015,7 @@ abstract class AppLocalizations {
   /// No description provided for @servingByOthers.
   ///
   /// In pt, this message translates to:
-  /// **'EM ATENDIMENTO POR OUTROS'**
+  /// **'Em atendimento por outros'**
   String get servingByOthers;
 
   /// No description provided for @finishService.
@@ -1039,7 +1039,7 @@ abstract class AppLocalizations {
   /// No description provided for @upNext.
   ///
   /// In pt, this message translates to:
-  /// **'PRÓXIMOS NA FILA'**
+  /// **'Na fila'**
   String get upNext;
 
   /// No description provided for @nobodyInQueue.
@@ -1129,7 +1129,7 @@ abstract class AppLocalizations {
   /// No description provided for @callingNow.
   ///
   /// In pt, this message translates to:
-  /// **'CHAMANDO AGORA'**
+  /// **'Chamando agora'**
   String get callingNow;
 
   /// No description provided for @waitTileSubtitle.
@@ -3067,7 +3067,7 @@ abstract class AppLocalizations {
   /// No description provided for @manualBadge.
   ///
   /// In pt, this message translates to:
-  /// **'Balcão'**
+  /// **'Adicionada no balcão'**
   String get manualBadge;
 
   /// No description provided for @manualAddQueueFull.
@@ -5963,6 +5963,60 @@ abstract class AppLocalizations {
   /// In pt, this message translates to:
   /// **'Navegação principal'**
   String get navLabel;
+
+  /// No description provided for @nextTicketLabel.
+  ///
+  /// In pt, this message translates to:
+  /// **'Próxima senha'**
+  String get nextTicketLabel;
+
+  /// No description provided for @boardClosedLabel.
+  ///
+  /// In pt, this message translates to:
+  /// **'FILA FECHADA'**
+  String get boardClosedLabel;
+
+  /// No description provided for @calledAgo.
+  ///
+  /// In pt, this message translates to:
+  /// **'{minutes, plural, =0{Chamada agora} =1{Chamada há 1 min} other{Chamada há {minutes} min}}'**
+  String calledAgo(int minutes);
+
+  /// No description provided for @waitingFor.
+  ///
+  /// In pt, this message translates to:
+  /// **'{minutes, plural, =0{Acabou de entrar} =1{Esperando há 1 min} other{Esperando há {minutes} min}}'**
+  String waitingFor(int minutes);
+
+  /// No description provided for @queueStatusSheetTitle.
+  ///
+  /// In pt, this message translates to:
+  /// **'Estado da fila'**
+  String get queueStatusSheetTitle;
+
+  /// No description provided for @entryActionsTitle.
+  ///
+  /// In pt, this message translates to:
+  /// **'Senha {ticket} · {name}'**
+  String entryActionsTitle(int ticket, String name);
+
+  /// No description provided for @callPersonAction.
+  ///
+  /// In pt, this message translates to:
+  /// **'Ligar'**
+  String get callPersonAction;
+
+  /// No description provided for @ticketSpoken.
+  ///
+  /// In pt, this message translates to:
+  /// **'senha {ticket}'**
+  String ticketSpoken(int ticket);
+
+  /// No description provided for @tourPanelMenuBody.
+  ///
+  /// In pt, this message translates to:
+  /// **'Toque em ⋮ e depois em \"QR code da fila\" para mostrar aos clientes. Eles entram sem instalar nada.'**
+  String get tourPanelMenuBody;
 }
 
 class _AppLocalizationsDelegate

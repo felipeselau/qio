@@ -10,23 +10,15 @@ import '../onboarding_tour.dart';
 
 List<OnboardingStep> panelTourSteps(
   AppLocalizations l10n,
-  GlobalKey qrKey,
-  GlobalKey settingsKey,
+  GlobalKey menuKey,
   GlobalKey callKey,
 ) {
-  final qrVisible = qrKey.currentContext != null;
   return [
-    if (qrVisible)
+    if (menuKey.currentContext != null)
       OnboardingStep(
-        key: qrKey,
+        key: menuKey,
         title: l10n.tourPanelQrTitle,
-        body: l10n.tourPanelQrBody,
-      )
-    else
-      OnboardingStep(
-        key: settingsKey,
-        title: l10n.tourPanelSettingsTitle,
-        body: l10n.tourPanelSettingsBody,
+        body: l10n.tourPanelMenuBody,
       ),
     OnboardingStep(
       key: callKey,
@@ -37,16 +29,11 @@ List<OnboardingStep> panelTourSteps(
   ];
 }
 
-void showPanelTour(
-  BuildContext context,
-  GlobalKey qrKey,
-  GlobalKey settingsKey,
-  GlobalKey callKey,
-) {
+void showPanelTour(BuildContext context, GlobalKey menuKey, GlobalKey callKey) {
   showOnboardingTour(
     context,
     OnboardingTour.panel,
-    panelTourSteps(AppLocalizations.of(context), qrKey, settingsKey, callKey),
+    panelTourSteps(AppLocalizations.of(context), menuKey, callKey),
   );
 }
 

@@ -1,110 +1,217 @@
 import 'package:flutter/material.dart';
+
 import '../../l10n/app_localizations.dart';
 import '../../models/queue_entry.dart';
 import '../../models/queue_slot.dart';
-import '../../theme/qio_text_styles.dart';
 import '../../services/phone_call.dart';
-import '../../widgets/qio_avatar.dart';
-import 'phone_call_button.dart';
 import '../../theme/qio_palette.dart';
+import '../../theme/qio_text_styles.dart';
+import 'phone_call_button.dart';
+
+class EntryAction {
+  const EntryAction({
+    required this.label,
+    required this.icon,
+    required this.onSelected,
+    this.key,
+  });
+
+  final String label;
+  final IconData icon;
+  final VoidCallback onSelected;
+  final Key? key;
+}
+
+class EntryBlock extends StatelessWidget {
+  const EntryBlock({super.key, required this.child});
+
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    return ClipRRect(
+      borderRadius: BorderRadius.circular(14),
+      child: ColoredBox(color: context.qio.cell, child: child),
+    );
+  }
+}
+
+class SectionHeader extends StatelessWidget {
+  const SectionHeader({
+    super.key,
+    required this.title,
+    this.count,
+    this.trailing,
+  });
+
+  final String title;
+  final int? count;
+  final String? trailing;
+
+  @override
+  Widget build(BuildContext context) {
+    final p = context.qio;
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(4, 24, 4, 10),
+      child: Semantics(
+        header: true,
+        child: Row(
+          crossAxisAlignment: CrossAxisAlignment.baseline,
+          textBaseline: TextBaseline.alphabetic,
+          children: [
+            Expanded(
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.baseline,
+                textBaseline: TextBaseline.alphabetic,
+                children: [
+                  Flexible(
+                    child: Text(
+                      title,
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
+                      style: context.qioText.bodyMedium.copyWith(
+                        fontSize: 15,
+                        fontWeight: FontWeight.w600,
+                        color: p.textPrimary,
+                      ),
+                    ),
+                  ),
+                  if (count != null) ...[
+                    const SizedBox(width: 8),
+                    Text(
+                      '$count',
+                      style: context.qioText.panelNumberSmall.copyWith(
+                        fontSize: 20,
+                        color: count! > 0 ? p.lit : p.unlit,
+                      ),
+                    ),
+                  ],
+                ],
+              ),
+            ),
+            if (trailing != null)
+              Text(
+                trailing!,
+                style: context.qioText.label.copyWith(color: p.textSecondary),
+              ),
+          ],
+        ),
+      ),
+    );
+  }
+}
 
 class WaitingTile extends StatelessWidget {
   const WaitingTile({
     super.key,
     required this.entry,
-    this.trailing,
+    required this.actions,
+    this.called = false,
+    this.showDivider = true,
     this.launcher,
   });
 
   final QueueEntry entry;
-  final Widget? trailing;
+  final List<EntryAction> actions;
+  final bool called;
+  final bool showDivider;
   final UrlLauncher? launcher;
+
+  String _meta(AppLocalizations l10n) {
+    final now = DateTime.now();
+    final since = called ? (entry.calledAt ?? now) : entry.joinedAt;
+    final minutes = now.difference(since).inMinutes.clamp(0, 99999);
+    return [
+      if (entry.slotStart != null)
+        l10n.waitTileSlot(
+          formatSlotStart(entry.slotStart!.millisecondsSinceEpoch),
+        ),
+      called ? l10n.calledAgo(minutes) : l10n.waitingFor(minutes),
+      if (entry.manual) l10n.manualBadge,
+    ].join(' · ');
+  }
+
+  Future<void> _open(BuildContext context) => showEntryActions(
+    context,
+    entry: entry,
+    actions: actions,
+    launcher: launcher,
+  );
 
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    final waitMin = DateTime.now().difference(entry.joinedAt).inMinutes;
-    return MergeSemantics(
-      child: Padding(
-        padding: const EdgeInsets.only(bottom: 8),
-        child: Container(
-          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+    final p = context.qio;
+    final meta = _meta(l10n);
+    return Semantics(
+      button: true,
+      label: '${l10n.ticketSpoken(entry.ticket)}, ${entry.name}, $meta',
+      onTapHint: l10n.moreActions,
+      excludeSemantics: true,
+      child: InkWell(
+        key: ValueKey('entry-row-${entry.id}'),
+        onTap: () => _open(context),
+        child: DecoratedBox(
           decoration: BoxDecoration(
-            color: context.qio.surface,
-            borderRadius: BorderRadius.circular(10),
-            boxShadow: [
-              BoxShadow(
-                color: Colors.black.withValues(alpha: 0.05),
-                offset: const Offset(0, 1),
-                blurRadius: 4,
-              ),
-            ],
+            border: showDivider
+                ? Border(bottom: BorderSide(color: p.line))
+                : null,
           ),
-          child: Row(
-            children: [
-              QioAvatar(name: entry.name, size: 40),
-              const SizedBox(width: 12),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Row(
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(minHeight: 64),
+            child: Padding(
+              padding: const EdgeInsetsDirectional.fromSTEB(16, 10, 4, 10),
+              child: Row(
+                children: [
+                  SizedBox(
+                    width: 44,
+                    child: FittedBox(
+                      fit: BoxFit.scaleDown,
+                      alignment: AlignmentDirectional.centerStart,
+                      child: Text(
+                        '${entry.ticket}',
+                        style: context.qioText.panelNumberSmall.copyWith(
+                          color: called ? p.lit : p.textPrimary,
+                        ),
+                      ),
+                    ),
+                  ),
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      mainAxisSize: MainAxisSize.min,
                       children: [
-                        Flexible(
-                          child: Text(
-                            entry.name,
-                            overflow: TextOverflow.ellipsis,
-                            style: context.qioText.bodyMedium.copyWith(
-                              fontSize: 14,
-                              fontWeight: FontWeight.w500,
-                              color: context.qio.textPrimary,
-                            ),
+                        Text(
+                          entry.name,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: context.qioText.bodyMedium.copyWith(
+                            fontSize: 15,
+                            height: 1.25,
+                            color: p.textPrimary,
                           ),
                         ),
-                        if (entry.manual) ...[
-                          const SizedBox(width: 8),
-                          _CounterBadge(label: l10n.manualBadge),
-                        ],
+                        const SizedBox(height: 2),
+                        Text(
+                          meta,
+                          maxLines: 2,
+                          overflow: TextOverflow.ellipsis,
+                          style: context.qioText.label.copyWith(
+                            color: p.textSecondary,
+                          ),
+                        ),
                       ],
                     ),
-                    if (entry.slotStart != null)
-                      Text(
-                        l10n.waitTileSlot(
-                          formatSlotStart(
-                            entry.slotStart!.millisecondsSinceEpoch,
-                          ),
-                        ),
-                        style: context.qioText.caption.copyWith(
-                          fontSize: 12,
-                          fontWeight: FontWeight.w600,
-                          color: context.qio.primaryText,
-                        ),
-                      ),
-                    if (phoneToTelUri(entry.phone) != null)
-                      Text(
-                        entry.phone!.trim(),
-                        style: context.qioText.caption.copyWith(
-                          fontSize: 12,
-                          color: context.qio.gray700,
-                        ),
-                      ),
-                    Text(
-                      l10n.waitTileSubtitle(entry.ticket, waitMin),
-                      style: context.qioText.caption.copyWith(
-                        fontSize: 12,
-                        color: context.qio.gray400,
-                      ),
-                    ),
-                  ],
-                ),
+                  ),
+                  SizedBox(
+                    width: 40,
+                    height: 44,
+                    child: Icon(Icons.more_vert, color: p.textSecondary),
+                  ),
+                ],
               ),
-              PhoneCallButton(
-                phone: entry.phone,
-                name: entry.name,
-                launcher: launcher,
-              ),
-              ?trailing,
-            ],
+            ),
           ),
         ),
       ),
@@ -112,27 +219,87 @@ class WaitingTile extends StatelessWidget {
   }
 }
 
-class _CounterBadge extends StatelessWidget {
-  const _CounterBadge({required this.label});
-
-  final String label;
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
-      decoration: BoxDecoration(
-        color: context.qio.primaryText.withValues(alpha: 0.12),
-        borderRadius: BorderRadius.circular(6),
-      ),
-      child: Text(
-        label,
-        style: context.qioText.caption.copyWith(
-          fontSize: 11,
-          fontWeight: FontWeight.w600,
-          color: context.qio.primaryText,
+Future<void> showEntryActions(
+  BuildContext context, {
+  required QueueEntry entry,
+  required List<EntryAction> actions,
+  UrlLauncher? launcher,
+}) {
+  final l10n = AppLocalizations.of(context);
+  final uri = phoneToTelUri(entry.phone);
+  return showModalBottomSheet<void>(
+    context: context,
+    showDragHandle: true,
+    backgroundColor: context.qio.cell,
+    shape: const RoundedRectangleBorder(
+      borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
+    ),
+    builder: (sheet) {
+      final p = sheet.qio;
+      Widget tile(
+        String label,
+        IconData icon,
+        VoidCallback onTap, {
+        Key? key,
+      }) => ListTile(
+        key: key,
+        minTileHeight: 56,
+        leading: Icon(icon, color: p.textPrimary),
+        title: Text(
+          label,
+          style: sheet.qioText.bodyMedium.copyWith(
+            fontSize: 15,
+            color: p.textPrimary,
+          ),
         ),
-      ),
-    );
-  }
+        onTap: () {
+          Navigator.of(sheet).pop();
+          onTap();
+        },
+      );
+      return SafeArea(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Padding(
+              padding: const EdgeInsets.fromLTRB(24, 0, 24, 8),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    l10n.entryActionsTitle(entry.ticket, entry.name),
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
+                    style: sheet.qioText.heading3.copyWith(
+                      fontSize: 18,
+                      fontWeight: FontWeight.w600,
+                      color: p.textPrimary,
+                    ),
+                  ),
+                  if (uri != null)
+                    Text(
+                      entry.phone!.trim(),
+                      style: sheet.qioText.body.copyWith(
+                        color: p.textSecondary,
+                      ),
+                    ),
+                ],
+              ),
+            ),
+            for (final a in actions)
+              tile(a.label, a.icon, a.onSelected, key: a.key),
+            if (uri != null)
+              tile(
+                l10n.callPersonAction,
+                Icons.phone_outlined,
+                () => launchPhoneCall(context, uri, launcher: launcher),
+                key: const ValueKey('entry-action-phone'),
+              ),
+            const SizedBox(height: 8),
+          ],
+        ),
+      );
+    },
+  );
 }

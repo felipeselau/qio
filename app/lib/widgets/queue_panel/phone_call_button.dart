@@ -20,19 +20,8 @@ class PhoneCallButton extends StatelessWidget {
   final UrlLauncher? launcher;
   final Color? color;
 
-  Future<void> _call(BuildContext context, Uri uri) async {
-    final messenger = ScaffoldMessenger.of(context);
-    final message = AppLocalizations.of(context).callPhoneFailed;
-    var ok = false;
-    try {
-      ok = await (launcher ?? _defaultLauncher)(uri);
-    } catch (_) {
-      ok = false;
-    }
-    if (!ok) {
-      messenger.showSnackBar(SnackBar(content: Text(message)));
-    }
-  }
+  Future<void> _call(BuildContext context, Uri uri) =>
+      launchPhoneCall(context, uri, launcher: launcher);
 
   @override
   Widget build(BuildContext context) {
@@ -46,5 +35,23 @@ class PhoneCallButton extends StatelessWidget {
       constraints: const BoxConstraints(minWidth: 48, minHeight: 48),
       onPressed: () => _call(context, uri),
     );
+  }
+}
+
+Future<void> launchPhoneCall(
+  BuildContext context,
+  Uri uri, {
+  UrlLauncher? launcher,
+}) async {
+  final messenger = ScaffoldMessenger.of(context);
+  final message = AppLocalizations.of(context).callPhoneFailed;
+  var ok = false;
+  try {
+    ok = await (launcher ?? _defaultLauncher)(uri);
+  } catch (_) {
+    ok = false;
+  }
+  if (!ok) {
+    messenger.showSnackBar(SnackBar(content: Text(message)));
   }
 }

@@ -1,8 +1,6 @@
 import 'package:flutter/material.dart';
 
 import '../l10n/app_localizations.dart';
-import '../models/queue_group.dart';
-import '../services/group_service.dart';
 import '../theme/qio_palette.dart';
 import '../theme/qio_text_styles.dart';
 
@@ -44,52 +42,6 @@ class GroupChip extends StatelessWidget {
           ],
         ),
       ),
-    );
-  }
-}
-
-class PanelGroupChip extends StatefulWidget {
-  const PanelGroupChip({super.key, required this.groupId, this.groups});
-
-  final String groupId;
-  final GroupService? groups;
-
-  @override
-  State<PanelGroupChip> createState() => _PanelGroupChipState();
-}
-
-class _PanelGroupChipState extends State<PanelGroupChip> {
-  Stream<List<QueueGroup>>? _stream;
-
-  @override
-  void initState() {
-    super.initState();
-    try {
-      _stream = (widget.groups ?? GroupService.instance).watchGroups();
-    } catch (_) {
-      _stream = null;
-    }
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    final stream = _stream;
-    if (stream == null) return const SizedBox.shrink();
-    return StreamBuilder<List<QueueGroup>>(
-      stream: stream,
-      builder: (context, snap) {
-        final groups = snap.data;
-        if (snap.hasError || groups == null) return const SizedBox.shrink();
-        final match = groups.where((g) => g.id == widget.groupId);
-        if (match.isEmpty) return const SizedBox.shrink();
-        return Padding(
-          padding: const EdgeInsets.fromLTRB(16, 12, 16, 0),
-          child: Align(
-            alignment: AlignmentDirectional.centerStart,
-            child: GroupChip(name: match.first.name),
-          ),
-        );
-      },
     );
   }
 }
