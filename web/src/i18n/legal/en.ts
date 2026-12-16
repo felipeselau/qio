@@ -2,7 +2,7 @@ import type { LegalBundle } from './types';
 
 const bundle: LegalBundle = {
   draftBanner:
-    'Technical draft — review with the advisor/legal counsel before publishing. The authoritative text is the Portuguese version. This is not legal advice and does not promise compliance.',
+    'Technical draft — review with legal counsel before publishing. The authoritative text is the Portuguese version. This is not legal advice and does not promise compliance.',
   effectiveLabel: 'Effective date',
   effectivePlaceholder: '[effective date]',
   contactHeading: 'Contact',
@@ -15,7 +15,7 @@ const bundle: LegalBundle = {
       {
         heading: 'Who is who',
         paragraphs: [
-          'Controller: the business that creates and runs the queue. Processor: Qio, an academic project that provides the tool on the business behalf.',
+          'Controller: the business that creates and runs the queue. Processor: Qio, which provides the tool on the business behalf.',
         ],
       },
       {
@@ -80,9 +80,9 @@ const bundle: LegalBundle = {
         ],
       },
       {
-        heading: 'Academic project',
+        heading: 'Availability',
         paragraphs: [
-          'Qio is an academic project provided as is, with no availability guarantee. Wait estimates are approximate.',
+          'Qio is provided as is, with no availability guarantee. Wait estimates are approximate.',
         ],
       },
       {

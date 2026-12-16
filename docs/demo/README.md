@@ -1,7 +1,7 @@
 # Universo demo (emulator)
 
 Contas de demonstração 100% populadas para avaliar métricas, histórico, grupos, operadores,
-alertas e o wizard de criação com dados críveis (TCC, banca, demo). Issue #236. Os indicadores de BI
+alertas e o wizard de criação com dados críveis (demos e validação de BI). Issue #236. Os indicadores de BI
 (Por atendente e Desistências, `docs/metricas-bi.md`) têm padrões calibrados: ver o
 [roteiro de demonstração](#roteiro-de-demonstração-de-bi) abaixo.
 
@@ -93,7 +93,7 @@ Os códigos de convite de operador são gerados pelo seed; veja em "Operadores" 
 
 ## Roteiro de demonstração de BI
 
-Este roteiro cobre os pontos pedidos pelo orientador (operadores, horários de pico, desistência,
+Este roteiro cobre os indicadores de BI (operadores, horários de pico, desistência,
 espera x desistência, períodos, simulação ao vivo, filtros, capacidade e estimativa). Explicação
 formal de cada indicador (o que é, como calcula, dados, utilidade): `docs/metricas-bi.md`; no app,
 o botão "i" ao lado de cada título mostra o mesmo texto.
@@ -134,9 +134,9 @@ Dois fatos que valem para todos os cenários:
   déficits nos picos, tendência e recorrência) são garantidos por `functions/test/demo-bi.test.js`
   em vários "agora". Para o seed e o script usarem o mesmo instante, passe o mesmo `--now` aos dois.
 
-### Mapa: pedido do orientador, onde olhar
+### Mapa: indicador, onde olhar
 
-| Pedido | Onde na tela | Cenário |
+| Indicador | Onde na tela | Cenário |
 | --- | --- | --- |
 | Operadores com tempos médios diferentes | Por atendente (tabela, colunas Tempo médio e Desvio) | 1 |
 | Ociosidade e ritmo por atendente | Por atendente (colunas Ociosidade e Atend./h) | 2 |

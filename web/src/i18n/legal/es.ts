@@ -2,7 +2,7 @@ import type { LegalBundle } from './types';
 
 const bundle: LegalBundle = {
   draftBanner:
-    'Borrador técnico — revisar con el orientador/asesoría jurídica antes de publicar. El texto de referencia es la versión en portugués. No es asesoría jurídica ni promete cumplimiento.',
+    'Borrador técnico — revisar con la asesoría jurídica antes de publicar. El texto de referencia es la versión en portugués. No es asesoría jurídica ni promete cumplimiento.',
   effectiveLabel: 'Vigencia',
   effectivePlaceholder: '[fecha de vigencia]',
   contactHeading: 'Contacto',
@@ -16,7 +16,7 @@ const bundle: LegalBundle = {
       {
         heading: 'Quién es quién',
         paragraphs: [
-          'Responsable: el establecimiento que crea y opera la fila. Encargado: Qio, proyecto académico que ofrece la herramienta en nombre del establecimiento.',
+          'Responsable: el establecimiento que crea y opera la fila. Encargado: Qio, que ofrece la herramienta en nombre del establecimiento.',
         ],
       },
       {
@@ -81,9 +81,9 @@ const bundle: LegalBundle = {
         ],
       },
       {
-        heading: 'Proyecto académico',
+        heading: 'Disponibilidad',
         paragraphs: [
-          'Qio es un proyecto académico ofrecido tal cual, sin garantía de disponibilidad. Las estimaciones de espera son aproximadas.',
+          'Qio se ofrece tal cual, sin garantía de disponibilidad. Las estimaciones de espera son aproximadas.',
         ],
       },
       {

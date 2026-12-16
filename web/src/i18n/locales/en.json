@@ -341,8 +341,7 @@
       "sub": "Create the queue, print the QR code poster and start calling.",
       "cta": "Create my queue",
       "req": "For venues: Android app or browser. For customers: just a browser."
-    },
-    "credit": "Qio is a capstone project."
+    }
   },
   "slug": {
     "opening": "Opening the queue...",

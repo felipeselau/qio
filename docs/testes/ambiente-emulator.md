@@ -1,6 +1,6 @@
 # Ambiente de teste local (emulators)
 
-Usado para executar os casos de dono, operador e concorrência sem tocar em
+Usado para testar fluxos de dono, operador e concorrência sem tocar em
 produção. Auth, Firestore e RTDB rodam nos emulators com as rules do repo.
 
 ```bash

@@ -115,7 +115,7 @@ export default function TicketView({
               </span>
               <span style={{ fontSize: 14, fontWeight: 600 }}>
                 {estimatedWaitMin != null
-                  ? t('queue.estimatedWaitValue', { minutes: estimatedWaitMin })
+                  ? t('queue.estimatedWaitValue', { minutes: estimatedWaitMin.toFixed(0) })
                   : '—'}
               </span>
             </div>

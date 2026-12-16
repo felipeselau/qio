@@ -92,12 +92,12 @@ async function wipe(conn, scope, { reset, log }) {
   log(`wipe: ${queueIds.size} filas, ${ownerUids.size} donos`);
 }
 
-async function createUsers({ auth }, universe, log) {
+async function createUsers({ auth }, universe, log, password = DEMO_PASSWORD) {
   for (const a of universe.auth) {
     await auth.createUser({
       uid: a.uid,
       email: a.email,
-      password: DEMO_PASSWORD,
+      password,
       displayName: a.displayName,
       emailVerified: true,
     });
@@ -152,11 +152,11 @@ async function writeRtdb({ db }, universe, log) {
   log(`rtdb: ${universe.queues.length} filas gravadas`);
 }
 
-async function seedUniverse(universe, { conn, reset = false, log = () => {} } = {}) {
+async function seedUniverse(universe, { conn, reset = false, log = () => {}, password } = {}) {
   const connection = conn ?? connect();
   const scope = scopeOf(universe);
   await wipe(connection, scope, { reset, log });
-  await createUsers(connection, universe, log);
+  await createUsers(connection, universe, log, password);
   await writeFirestore(connection, universe, log);
   await writeRtdb(connection, universe, log);
 }

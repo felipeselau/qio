@@ -2,7 +2,7 @@ import type { LegalBundle } from './types';
 
 const bundle: LegalBundle = {
   draftBanner:
-    'Minuta técnica — revisar com o orientador/jurídico antes de publicação. Este texto não substitui parecer jurídico e não promete conformidade com a LGPD.',
+    'Minuta técnica — revisar com o jurídico antes de publicação. Este texto não substitui parecer jurídico e não promete conformidade com a LGPD.',
   effectiveLabel: 'Vigência',
   effectivePlaceholder: '[data de vigência]',
   contactHeading: 'Canal de contato',
@@ -17,7 +17,7 @@ const bundle: LegalBundle = {
         heading: '1. Quem é quem',
         paragraphs: [
           'Controlador: o estabelecimento que cria e opera a fila e decide por que e como seus dados são usados.',
-          'Operador: o Qio, projeto acadêmico (TCC) que fornece a ferramenta e trata os dados em nome do estabelecimento, seguindo as instruções dele.',
+          'Operador: o Qio, que fornece a ferramenta e trata os dados em nome do estabelecimento, seguindo as instruções dele.',
         ],
       },
       {
@@ -108,9 +108,9 @@ const bundle: LegalBundle = {
         ],
       },
       {
-        heading: '2. Projeto acadêmico',
+        heading: '2. Disponibilidade',
         paragraphs: [
-          'O Qio é um projeto acadêmico (TCC), oferecido como está, sem garantia de disponibilidade contínua. A estimativa de espera é aproximada.',
+          'O Qio é oferecido como está, sem garantia de disponibilidade contínua. A estimativa de espera é aproximada.',
         ],
       },
       {

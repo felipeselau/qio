@@ -23,7 +23,7 @@ habilita com billing) e as functions v2 estão publicadas: `joinQueue`,
 `submitFeedback`, `syncPublicTicket` (roteador que também envia os pushes de
 nova entry, "é a sua vez" e "você é o próximo"), `updateServiceEstimate`,
 `applyQueueSchedules` e `evaluateQueueAlerts` (lista em `functions/index.js`). O custo esperado
-fica dentro da cota gratuita no volume do TCC. A `VITE_VAPID_KEY` já está
+fica dentro da cota gratuita no volume atual. A `VITE_VAPID_KEY` já está
 configurada (Actions variables e bundle publicado); falta só validar o push em
 segundo plano num aparelho real.
 
