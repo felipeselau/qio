@@ -63,6 +63,21 @@ volte a subir functions junto das rules.
 1000 (produção sempre usa 1000). Semear 1000 entries disparava ~2000 triggers no emulator e a
 callable `addManualEntry` falhava com `functions/internal` no CI (teste "teto absoluto").
 
+## Guard rails (PR → main)
+
+- `main` protegida por ruleset: só entra por PR com `flutter`, `web`, `functions` e `rules`
+  verdes e branch atualizada; sem push direto nem force push. Só squash; branch apagada no merge.
+- O `ci.yml` roda só os jobs dos módulos alterados (`changes`, dorny/paths-filter); job pulado
+  conta como verde. Mexer em `ci.yml`/`.github/actions` roda tudo. Push em `main` roda tudo.
+- Hook local `pre-push` (`.githooks/`, ative com `git config core.hooksPath .githooks`): format +
+  analyze do app, lint + test do web e test das functions, só dos módulos alterados.
+- `claude-review.yml`: review por IA em todo PR (comentários, não bloqueia); precisa do secret
+  `CLAUDE_CODE_OAUTH_TOKEN` (ou `ANTHROPIC_API_KEY`), senão só deixa um aviso.
+- Fluxo de trabalho: branch → commits → `/code-review` local → PR (template com checklist de
+  deploy) → `gh pr merge --auto --squash` (entra quando o CI passa) → `/deploy`/`/apk` se o PR pedir.
+- Dependabot semanal (npm, pub; actions mensal) em PRs agrupados; secret scanning com push
+  protection e CodeQL ligados no repo.
+
 Sempre rode lint + analyze + test antes de dar uma tarefa como concluída (ver
 `~/.claude/CLAUDE.md`). Em `web/` há testes vitest (`npm test`, `npm run test:coverage`); o CI roda lint, testes e build.
 
@@ -1012,25 +1027,18 @@ operador segue restrita a `served`/`no_show`. O app conta `left` como
   morre sem retry → spinner infinito no primeiro acesso pelo QR.
 - `firebase.json` tem **dois sites** de hosting: `qio` (página do cliente, `web/dist`) e `qio-app`
   (app do dono em Flutter web, `app/build/web`, https://qio-app.web.app; sem iframe, tudo `no-cache`
-  porque o build não tem hash). O CI publica **só** `hosting:qio`; o app do dono web é manual/assistido
-  (alvo `hosting-app` do `deploy.yml`, que roda `flutter build web --release --pwa-strategy=none`).
-  Na web o app só tem login por e-mail/senha (botão Google oculto com `kIsWeb`); push e Crashlytics são só mobile.
-  Detalhes em `docs/deploy.md`.
-- Deploy hosting é automático no push p/ `main` (`.github/workflows/ci.yml`) **só
-  se** `secrets.FIREBASE_TOKEN` existir; sem ele o job passa verde com um warning
-  e o site **não** é atualizado. Confira o bundle publicado em `qio.web.app`.
-  Functions e rules **não** têm deploy automático no CI (só pelo workflow assistido, `docs/deploy.md`).
-- `FIREBASE_TOKEN` está obsoleto; é usado pelo `deploy-hosting` do `ci.yml` e é o último
-  fallback de autenticação do `deploy.yml`.
-  Deploy assistido (functions, rules, índices, hosting) é o workflow manual
-  `.github/workflows/deploy.yml` (`workflow_dispatch`, só em `main`, `dry_run` padrão true,
-  `all-ordered` exige `backfill_done`). Testes rodam sem credenciais, o dry-run usa service
-  account somente leitura (`GCP_RO_*`) e o deploy real roda no environment `production`
-  (aprovação), autenticando por WIF (`vars.GCP_WORKLOAD_IDENTITY_PROVIDER` +
-  `vars.GCP_SERVICE_ACCOUNT`, definidos no environment), chave `GCP_SA_KEY` ou, por último,
-  `FIREBASE_TOKEN`. Não há staging. Setup, ordem, rollback, o que o CI não faz e ações manuais acumuladas: `docs/deploy.md`.
-  O CI usa `firebase-tools` fixo (15.33.0) e o deploy reaproveita o artefato `web-dist`
-  do job `web`.
+  porque o build não tem hash). Os dois sites são publicados pelo job `deploy-web` do `ci.yml` em todo
+  push para `main` com CI verde (o job `flutter` faz `flutter build web --release --pwa-strategy=none`
+  e sobe o artefato `app-web`). Na web o app só tem login por e-mail/senha (botão Google oculto com
+  `kIsWeb`); push e Crashlytics são só mobile.
+- **CI/CD (`docs/deploy.md`):** sites = automático no merge; functions, rules e índices = manual
+  por `/deploy <alvo> [dry]` (`.claude/commands/deploy.md`, que dispara `deploy.yml` e acompanha);
+  APK de release = `/apk` (`release-apk.yml`, GitHub Release `app-v<nome>-<build>`). Sem staging
+  e sem aprovação manual: o `deploy.yml` roda testes do alvo → `--dry-run` → deploy. Credencial:
+  secret `GCP_SA_KEY` (service account `github-deploy`; WIF por `vars.GCP_*` tem precedência,
+  `FIREBASE_TOKEN` é fallback obsoleto). Sem credencial o `deploy-web` **falha** (não pula em
+  silêncio). `firebase-tools` fixo em 15.33.0 no CI. Os workflows publicam `origin/main`, nunca
+  o working tree: deploy local (`firebase deploy`) só em emergência.
 - Projeto no plano **Blaze** desde 01/10/2026; o roteador `syncPublicTicket` (que envia o push de "é a sua vez", antes `onEntryCalled`) publicado. A
   `VITE_VAPID_KEY` já está nas Actions variables e no bundle publicado. Falta o
   teste manual do push em segundo plano (ação do dono, checklist em
@@ -1038,7 +1046,9 @@ operador segue restrita a `served`/`no_show`. O app conta `left` como
 
 ## Release do app
 
-- `flutter build apk --release` exige `app/android/key.properties`; sem ele o
+- APK de release sai do CI (`/apk`); os secrets `ANDROID_*` recriam `key.properties` e o
+  keystore no runner. Localmente (sem Android SDK no Mac de dev), `flutter build apk --release`
+  exige `app/android/key.properties`; sem ele o
   Gradle falha (escape: `QIO_ALLOW_DEBUG_SIGNING=true`). R8 e shrink ligados
   (`proguard-rules.pro`). Crashlytics só reporta fora de debug e sem
   `USE_EMULATORS`. Depois de mexer em dependências Firebase, rode um build de

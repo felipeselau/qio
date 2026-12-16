@@ -1,0 +1,139 @@
+name: Release APK
+
+on:
+  workflow_dispatch:
+    inputs:
+      publish:
+        description: Publicar como GitHub Release (desmarcado = só artefato do workflow)
+        type: boolean
+        default: true
+      prerelease:
+        description: Marcar a release como pré-lançamento
+        type: boolean
+        default: false
+
+concurrency:
+  group: release-apk
+  cancel-in-progress: false
+
+permissions:
+  contents: write
+
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: app
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Versão
+        id: version
+        run: |
+          raw=$(grep -E '^version:' pubspec.yaml | awk '{print $2}')
+          name=${raw%%+*}
+          build=${raw##*+}
+          tag="app-v${name}-${build}"
+          echo "name=$name" >> "$GITHUB_OUTPUT"
+          echo "build=$build" >> "$GITHUB_OUTPUT"
+          echo "tag=$tag" >> "$GITHUB_OUTPUT"
+          echo "Versão $raw -> tag $tag"
+
+      - name: Tag já publicada?
+        if: inputs.publish
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ steps.version.outputs.tag }}
+        run: |
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            echo "::error::A release $TAG já existe. Suba version em app/pubspec.yaml (nome e +build) antes de publicar."
+            exit 1
+          fi
+
+      - name: Chave de assinatura
+        env:
+          KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          STORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        run: |
+          if [ -z "$KEYSTORE_BASE64" ] || [ -z "$STORE_PASSWORD" ] || [ -z "$KEY_ALIAS" ] || [ -z "$KEY_PASSWORD" ]; then
+            echo "::error::Faltam secrets ANDROID_KEYSTORE_BASE64/ANDROID_KEYSTORE_PASSWORD/ANDROID_KEY_ALIAS/ANDROID_KEY_PASSWORD (docs/deploy.md)."
+            exit 1
+          fi
+          echo "$KEYSTORE_BASE64" | base64 -d > android/release.keystore
+          {
+            echo "storeFile=release.keystore"
+            echo "storePassword=$STORE_PASSWORD"
+            echo "keyAlias=$KEY_ALIAS"
+            echo "keyPassword=$KEY_PASSWORD"
+          } > android/key.properties
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: '3.44.3'
+          cache: true
+
+      - run: flutter pub get
+
+      - name: Build
+        run: flutter build apk --release
+
+      - name: Renomear e checksum
+        id: apk
+        env:
+          NAME: ${{ steps.version.outputs.name }}
+          BUILD: ${{ steps.version.outputs.build }}
+        run: |
+          out="qio-${NAME}-${BUILD}.apk"
+          mv build/app/outputs/flutter-apk/app-release.apk "$out"
+          sha256sum "$out" > "$out.sha256"
+          echo "file=app/$out" >> "$GITHUB_OUTPUT"
+          {
+            echo "### APK"
+            echo
+            echo "- Arquivo: \`$out\`"
+            echo "- SHA-256: \`$(cut -d' ' -f1 "$out.sha256")\`"
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: apk
+          path: |
+            ${{ steps.apk.outputs.file }}
+            ${{ steps.apk.outputs.file }}.sha256
+          retention-days: 14
+
+      - name: GitHub Release
+        if: inputs.publish
+        working-directory: .
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ steps.version.outputs.tag }}
+          NAME: ${{ steps.version.outputs.name }}
+          BUILD: ${{ steps.version.outputs.build }}
+          FILE: ${{ steps.apk.outputs.file }}
+          PRERELEASE: ${{ inputs.prerelease }}
+        run: |
+          notes="APK assinado gerado pelo CI a partir de \`$GITHUB_SHA\`."
+          if [ -f "docs/releases/v${NAME}.md" ]; then
+            notes=$(cat "docs/releases/v${NAME}.md")
+          fi
+          flags=()
+          [ "$PRERELEASE" = "true" ] && flags+=(--prerelease)
+          gh release create "$TAG" "$FILE" "$FILE.sha256" \
+            --target "$GITHUB_SHA" \
+            --title "App ${NAME} (${BUILD})" \
+            --notes "$notes" \
+            ${flags[@]+"${flags[@]}"}
+          echo "- Release: $(gh release view "$TAG" --json url -q .url)" >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Limpar chave
+        if: always()
+        run: rm -f android/release.keystore android/key.properties

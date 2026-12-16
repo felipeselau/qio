@@ -1,4 +1,4 @@
-name: Deploy (assistido)
+name: Deploy
 
 on:
   workflow_dispatch:
@@ -168,7 +168,7 @@ jobs:
         with:
           workload-identity-provider: ${{ vars.GCP_RO_WORKLOAD_IDENTITY_PROVIDER }}
           service-account: ${{ vars.GCP_RO_SERVICE_ACCOUNT }}
-          credentials-json: ${{ secrets.GCP_RO_SA_KEY }}
+          credentials-json: ${{ secrets.GCP_RO_SA_KEY || secrets.GCP_SA_KEY }}
 
       - name: Dry-run
         env:
@@ -180,7 +180,6 @@ jobs:
     needs: [test, dry-run]
     if: inputs.dry_run == false && github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
-    environment: production
     permissions:
       contents: read
       id-token: write

@@ -1,0 +1,25 @@
+#!/usr/bin/env bash
+# Checagens rápidas dos módulos alterados antes do push. Pular: git push --no-verify.
+set -euo pipefail
+ROOT="$(git rev-parse --show-toplevel)"
+cd "$ROOT"
+
+base=$(git merge-base HEAD origin/main 2>/dev/null || echo "")
+if [ -z "$base" ]; then exit 0; fi
+changed=$(git diff --name-only "$base"...HEAD; git diff --name-only)
+
+has() { printf '%s\n' "$changed" | grep -qE "$1"; }
+step() { printf '\n\033[1m[pre-push] %s\033[0m\n' "$1"; }
+
+if has '^app/'; then
+  step "app: format + analyze"
+  (cd app && dart format --output=none --set-exit-if-changed lib test && flutter analyze --no-pub lib test)
+fi
+if has '^web/' && [ -d web/node_modules ]; then
+  step "web: lint + test"
+  (cd web && npm run -s lint && npm test --silent)
+fi
+if has '^functions/' && [ -d functions/node_modules ]; then
+  step "functions: test"
+  (cd functions && npm test --silent >/dev/null && echo ok)
+fi
