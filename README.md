@@ -10,10 +10,7 @@ Sistema de filas para atendimentos presenciais. Proprietários criam filas no ap
 | [`docs/FCM.md`](docs/FCM.md)             | Guia de ativação de push notifications (FCM)     |
 | [`docs/APPCHECK.md`](docs/APPCHECK.md)   | App Check nas callables: escopo, rollout e rollback |
 | [`docs/monitoring.md`](docs/monitoring.md) | Logging estruturado, analytics com opt-out e ações manuais no console |
-| [`docs/qualidade.md`](docs/qualidade.md) | **Quadro de resultados** — testes, cobertura, CI e limitações conhecidas |
-| [`docs/testes/`](docs/testes/)           | Casos de teste e ambiente de emulators |
-| [`docs/arquitetura/`](docs/arquitetura/diagramas.md) | **Arquitetura** — [diagramas](docs/arquitetura/diagramas.md) (componentes, `joinQueue`, `callNext`, finalização, modelo de dados), [comparativo com alternativas](docs/arquitetura/comparativo-concorrentes.md), [modelo de ameaças](docs/arquitetura/modelo-de-ameacas.md) e [limitações e trabalhos futuros](docs/arquitetura/limitacoes-e-trabalhos-futuros.md) |
-| [`docs/usabilidade/`](docs/usabilidade/README.md) | **Teste de usabilidade (SUS)** — plano, [roteiro de tarefas](docs/usabilidade/roteiro-tarefas.md), [formulário SUS](docs/usabilidade/formulario-sus.md), [termo de consentimento](docs/usabilidade/termo-consentimento.md), [ficha de observação](docs/usabilidade/ficha-observacao.md) e [modelo de relatório](docs/usabilidade/relatorio-modelo.md); nenhum ciclo executado ainda |
+| [`docs/testes/`](docs/testes/)           | Ambiente de emulators |
 | [`CHANGELOG.md`](CHANGELOG.md)           | Histórico de versões do app |
 | [`CLAUDE.md`](CLAUDE.md)                 | Guia de módulos, comandos, modelo de dados e decisões de cada funcionalidade |
 
@@ -47,7 +44,7 @@ qio/
 - **Dono (app):** filas com QR e cartaz, chamar próximo/de novo/agora, mover para o fim, atendido/não compareceu, pausar/fechar com mensagem e previsão de retorno, limite de pessoas em espera, horário de funcionamento automático, filas por hora marcada (slots diários), grupos de filas, operadores por código de convite, push quando alguém entra, alertas operacionais (espera alta, não comparecimento alto, fila parada), histórico com filtros e avaliações, exportação CSV/PDF, tour de onboarding, i18n pt/en/es, modo escuro.
 - **Métricas (app):** espera e atendimento médios, mediana e P90 de espera, faixas de espera, re-chamadas, métricas por atendente, demanda por dia da semana, heatmap dia×hora, tendência diária e comparação com o período anterior, escopo por grupo/fila, exportação em CSV/PDF.
 - **Proteção e observabilidade:** rate limit e validação na `joinQueue`, App Check opcional nas callables (`joinQueue` e `submitFeedback`, flags por callable, enforcement desligado), logging estruturado sem PII e analytics com opt-out. Detalhes em `docs/APPCHECK.md` e `docs/monitoring.md`.
-- **Qualidade:** testes de unidade e de widget com goldens no app, testes de lógica pura nas functions e testes das rules/callable nos emulators. Números em [`docs/qualidade.md`](docs/qualidade.md).
+- **Qualidade:** testes de unidade e de widget com goldens no app, testes de lógica pura nas functions e testes das rules/callable nos emulators.
 
 ## Setup
 
@@ -78,7 +75,7 @@ npm run build      # produção (dist/)
 ### Testes
 
 Comandos de cada módulo (app, web, functions, rules-tests) estão no
-[`CLAUDE.md`](CLAUDE.md); resultados e cobertura em [`docs/qualidade.md`](docs/qualidade.md).
+[`CLAUDE.md`](CLAUDE.md).
 
 ### Firebase
 

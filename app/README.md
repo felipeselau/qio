@@ -16,8 +16,7 @@ flutter run
 ```
 
 Goldens (fonte Ahem, tolerância 0,5%) estão descritos em
-[`test/goldens/README.md`](test/goldens/README.md). Resultados de testes e
-cobertura: [`../docs/qualidade.md`](../docs/qualidade.md).
+[`test/goldens/README.md`](test/goldens/README.md).
 
 ## Estrutura de `lib/`
 

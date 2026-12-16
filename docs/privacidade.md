@@ -31,7 +31,7 @@ Suboperador: Firebase/Google Cloud (Auth, RTDB, Firestore, Functions, FCM, Hosti
 
 1. Definir `VITE_PRIVACY_CONTACT` (e-mail ou URL https) em GitHub, Settings, Variables, Actions e em `web/.env.local`; sem ele a página mostra "contate o estabelecimento".
 2. Preencher a data de vigência (placeholder `[data de vigência]` em `web/src/i18n/legal/*.ts`).
-3. Revisar os textos com o orientador/jurídico e remover o cabeçalho "Minuta técnica" só depois disso.
+3. Revisar os textos com o jurídico e remover o cabeçalho "Minuta técnica" só depois disso.
 4. Fazer o deploy de `purgeOldHistory` (ver CLAUDE.md, "Retenção e anonimização"); o expurgo só passa a valer depois disso.
 5. Confirmar o texto sobre menores de 12 anos, a base legal e a localização dos dados.
 6. Fazer deploy do hosting; no Play Console, usar a URL `https://qio.web.app/privacidade` se publicar.

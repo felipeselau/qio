@@ -4,7 +4,7 @@
 
 Qio é um **sistema de filas para atendimentos presenciais**. O proprietário (owner) cria filas no aplicativo móvel e gera um QR Code. O cliente (client) escaneia o QR Code e entra na fila pelo navegador do celular — **sem precisar instalar nenhum aplicativo**. Quando chega a sua vez, o cliente recebe uma notificação (push notification ou alerta na página).
 
-> Estado deste documento: reflete `main` (app 1.4.0+5 em `app/pubspec.yaml` mais as mudanças em "Não lançado" do `CHANGELOG.md`). Resultados de testes e cobertura estão em [`docs/qualidade.md`](./qualidade.md).
+> Estado deste documento: reflete `main` (app 1.4.0+5 em `app/pubspec.yaml` mais as mudanças em "Não lançado" do `CHANGELOG.md`).
 
 **Objetivo**: eliminar filas físicas e listas de papel em estabelecimentos como clínicas, salões, consultórios, etc., oferecendo uma experiência digital simples tanto para o proprietor quanto para o cliente.
 
@@ -257,7 +257,6 @@ O projeto está no plano Blaze desde 01/10/2026 (exigido pelas Cloud Functions v
 
 ## 10. Referências
 
-- Quadro de resultados (testes, cobertura, CI, limitações): [`docs/qualidade.md`](./qualidade.md)
 - App Check: [`docs/APPCHECK.md`](./APPCHECK.md); monitoramento e analytics: [`docs/monitoring.md`](./monitoring.md)
 - Guia de ativação do FCM: [`docs/FCM.md`](./FCM.md)
 - Repositório: `github.com/felipeselau/qio`

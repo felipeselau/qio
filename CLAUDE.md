@@ -60,9 +60,7 @@ volte a subir functions junto das rules.
 callable `addManualEntry` falhava com `functions/internal` no CI (teste "teto absoluto").
 
 Sempre rode lint + analyze + test antes de dar uma tarefa como concluída (ver
-`~/.claude/CLAUDE.md`). Em `web/` há testes vitest (`npm test`, `npm run test:coverage`); o CI roda lint, testes e build. Contagem de testes, cobertura e limitações
-conhecidas: `docs/qualidade.md`. Kit do piloto em estabelecimento real (plano, checklist,
-modelos; ainda sem dados): `docs/piloto/`.
+`~/.claude/CLAUDE.md`). Em `web/` há testes vitest (`npm test`, `npm run test:coverage`); o CI roda lint, testes e build.
 
 ## Modelo de dados
 
@@ -662,8 +660,10 @@ modelos; ainda sem dados): `docs/piloto/`.
   **A folga é mínima** (~2%, 10–20 das 1000 expressões): somar ~10 termos triviais
   (`&& true`) ao `allow create` já estoura. Qualquer validação nova no create (ex.:
   `schedule`, `brandColor`, `expiry`) deve ser feita no cliente; se for inevitável, rode o
-  teste e, se falhar, grave `slots` num `update` logo após o `add()`. Como medir:
-  `docs/qualidade.md` (seção "Margem do create").
+  teste e, se falhar, grave `slots` num `update` logo após o `add()`. Como medir
+  (o emulator não informa a contagem): numa cópia das rules fora do repo, some
+  `&& (true && true ...)` ao `allow create` e rode o mesmo `addDoc` até aparecer
+  `maximum of 1000 expressions to evaluate has been reached` (passou com 9 termos, falhou com 10).
 - **Limite de filas por dono:** `maxQueuesPerOwner = 20` (`queue_service.dart`).
   `QueueService.createQueue` conta as filas do dono (`count()`) no início e lança
   `QueueLimitReached`; a tela de criação mostra `queueLimitReached` (pt/en/es).
