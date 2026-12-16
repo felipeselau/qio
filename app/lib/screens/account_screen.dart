@@ -22,6 +22,7 @@ import '../widgets/qio_skeleton.dart';
 import '../widgets/qio_responsive_body.dart';
 import '../theme/qio_palette.dart';
 import 'data_subject_screen.dart';
+import 'join_operator_screen.dart';
 
 class AccountScreen extends StatefulWidget {
   const AccountScreen({
@@ -178,7 +179,12 @@ class _AccountScreenState extends State<AccountScreen> {
     final business = (owner?['businessName'] as String?)?.trim() ?? '';
     final since = _memberSince(owner);
     return ListView(
-      padding: const EdgeInsets.all(16),
+      padding: EdgeInsets.fromLTRB(
+        16,
+        16,
+        16,
+        16 + MediaQuery.paddingOf(context).bottom,
+      ),
       children: [
         QioCard(
           padding: const EdgeInsets.all(24),
@@ -263,6 +269,22 @@ class _AccountScreenState extends State<AccountScreen> {
               ),
             );
           },
+        ),
+        const SizedBox(height: 12),
+        QioCard(
+          padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+          child: ListTile(
+            key: const ValueKey('account-join-operator'),
+            contentPadding: const EdgeInsets.symmetric(horizontal: 8),
+            leading: const Icon(Icons.badge_outlined),
+            title: Text(l10n.joinAsOperator, style: context.qioText.bodyMedium),
+            trailing: const Icon(Icons.chevron_right),
+            onTap: () => Navigator.of(context).push(
+              MaterialPageRoute<void>(
+                builder: (_) => const JoinOperatorScreen(),
+              ),
+            ),
+          ),
         ),
         const SizedBox(height: 12),
         const _ThemeCard(),

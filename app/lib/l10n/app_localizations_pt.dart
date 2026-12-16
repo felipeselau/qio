@@ -236,14 +236,14 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get tourHomeFabBody =>
-      'Toque no + para criar uma fila e gerar o QR code.';
+      'Toque em Criar fila, na barra de baixo, para criar uma fila e gerar o QR code.';
 
   @override
   String get tourHomeQueueTitle => 'Abra sua fila';
 
   @override
   String get tourHomeQueueBody =>
-      'Toque no cartão para abrir o painel e chamar as pessoas. Pause ou mostre o QR code pelos atalhos do cartão.';
+      'Toque na linha para abrir o painel e chamar as pessoas. Pausar e QR code ficam no menu de ações da linha.';
 
   @override
   String get emptyQueuesTitle => 'Nenhuma fila ainda';
@@ -1608,7 +1608,7 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get tourHomeAccountBody =>
-      'Aqui ficam sua conta e a opção de entrar como operador com um código de convite.';
+      'Na aba Conta ficam sua conta e a opção de entrar como operador com um código de convite.';
 
   @override
   String get quickQr => 'QR code';
@@ -3557,4 +3557,36 @@ class AppLocalizationsPt extends AppLocalizations {
   @override
   String get biUseSeasonPattern =>
       'Saber quais horários são movimentados sempre, e não por acaso.';
+
+  @override
+  String get tabQueues => 'Filas';
+
+  @override
+  String get tabMetrics => 'Métricas';
+
+  @override
+  String get tabAccount => 'Conta';
+
+  @override
+  String get waitingLabel => 'esperando';
+
+  @override
+  String get selectShort => 'Selecionar';
+
+  @override
+  String queueActionsLabel(String name) {
+    return 'Ações da fila $name';
+  }
+
+  @override
+  String get sectionOwnerTitle => 'Minhas filas';
+
+  @override
+  String get sectionOperatorTitle => 'Sou operador';
+
+  @override
+  String get sectionRequestsTitle => 'Pedidos de operador';
+
+  @override
+  String get navLabel => 'Navegação principal';
 }

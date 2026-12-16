@@ -7,6 +7,7 @@ class QioTextStyles {
   final QioPalette palette;
 
   static const String _fontFamily = 'Inter';
+  static const String panelFontFamily = 'QioPanel';
 
   TextStyle get display => TextStyle(
     fontFamily: _fontFamily,
@@ -78,6 +79,17 @@ class QioTextStyles {
     fontWeight: FontWeight.w600,
     height: 1.2,
   );
+
+  TextStyle get panelNumber => TextStyle(
+    fontFamily: panelFontFamily,
+    fontSize: 32,
+    fontWeight: FontWeight.w600,
+    color: palette.textPrimary,
+    height: 1,
+    fontFeatures: const [FontFeature.tabularFigures()],
+  );
+
+  TextStyle get panelNumberSmall => panelNumber.copyWith(fontSize: 22);
 
   TextStyle get ticket => TextStyle(
     fontFamily: _fontFamily,

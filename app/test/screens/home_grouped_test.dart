@@ -112,9 +112,12 @@ void main() {
       ),
     );
     await tick(tester);
-    expect(find.text('3 filas · 12 esperando'), findsOneWidget);
-    expect(find.text('1 fila · 1 esperando'), findsOneWidget);
-    expect(find.text('2 filas · 0 esperando'), findsOneWidget);
+    expect(find.text('3 filas'), findsOneWidget);
+    expect(find.bySemanticsLabel(RegExp('12 esperando')), findsWidgets);
+    expect(find.text('1 fila'), findsOneWidget);
+    expect(find.bySemanticsLabel(RegExp('1 esperando')), findsWidgets);
+    expect(find.text('2 filas'), findsOneWidget);
+    expect(find.bySemanticsLabel(RegExp('0 esperando')), findsWidgets);
   });
 
   testWidgets('tap collapses and expands and persists per uid', (tester) async {
@@ -202,7 +205,8 @@ void main() {
       await tick(tester);
       expect(find.text('Alfa'), findsOneWidget);
       expect(find.text('Loja Centro'), findsOneWidget);
-      expect(find.text('1 fila · 2 esperando'), findsOneWidget);
+      expect(find.text('1 fila'), findsOneWidget);
+      expect(find.bySemanticsLabel(RegExp('2 esperando')), findsWidgets);
       expect(find.text('Anexo'), findsNothing);
       expect(find.text('Sem grupo'), findsNothing);
       expect(find.text('Beta'), findsNothing);
@@ -241,9 +245,9 @@ void main() {
       ),
     );
     await tick(tester);
-    expect(find.text('SOU OPERADOR'), findsOneWidget);
+    expect(find.text('Sou operador'), findsOneWidget);
     expect(find.text('Banco'), findsOneWidget);
-    expect(find.text('Você é operador desta fila'), findsOneWidget);
+    expect(find.byTooltip('Ações da fila Banco'), findsNothing);
   });
 
   testWidgets('header exposes button, expanded state and spoken label', (
@@ -319,7 +323,8 @@ void main() {
       locale: const Locale('en'),
     );
     await tick(tester);
-    expect(find.text('1 queue · 1 waiting'), findsOneWidget);
+    expect(find.text('1 queue'), findsOneWidget);
+    expect(find.bySemanticsLabel(RegExp('1 waiting')), findsWidgets);
     expect(find.text('No group'), findsOneWidget);
     handle.dispose();
   });

@@ -236,14 +236,14 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get tourHomeFabBody =>
-      'Tap + to create a queue and generate the QR code.';
+      'Tap Create queue, in the bottom bar, to create a queue and generate the QR code.';
 
   @override
   String get tourHomeQueueTitle => 'Open your queue';
 
   @override
   String get tourHomeQueueBody =>
-      'Tap the card to open the panel and call people. Pause or show the QR code from the card shortcuts.';
+      'Tap the row to open the panel and call people. Pause and QR code are in the row\'s actions menu.';
 
   @override
   String get emptyQueuesTitle => 'No queues yet';
@@ -1607,7 +1607,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get tourHomeAccountBody =>
-      'Find your account here, plus the option to join as an operator with an invite code.';
+      'The Account tab holds your account and the option to join as an operator with an invite code.';
 
   @override
   String get quickQr => 'QR code';
@@ -3546,4 +3546,36 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get biUseSeasonPattern =>
       'Know which times are always busy, not by chance.';
+
+  @override
+  String get tabQueues => 'Queues';
+
+  @override
+  String get tabMetrics => 'Metrics';
+
+  @override
+  String get tabAccount => 'Account';
+
+  @override
+  String get waitingLabel => 'waiting';
+
+  @override
+  String get selectShort => 'Select';
+
+  @override
+  String queueActionsLabel(String name) {
+    return 'Actions for $name';
+  }
+
+  @override
+  String get sectionOwnerTitle => 'My queues';
+
+  @override
+  String get sectionOperatorTitle => 'I\'m an operator';
+
+  @override
+  String get sectionRequestsTitle => 'Operator requests';
+
+  @override
+  String get navLabel => 'Main navigation';
 }

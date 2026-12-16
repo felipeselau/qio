@@ -61,7 +61,7 @@ void main() {
 
   testWidgets('select action, toggling and counter', (tester) async {
     await pumpHome(tester);
-    await tester.tap(find.byTooltip('Selecionar filas'));
+    await tester.tap(find.byKey(const ValueKey('home-select')));
     await tester.pump();
     expect(find.text('Nenhuma fila selecionada'), findsWidgets);
     expect(
@@ -82,7 +82,7 @@ void main() {
   testWidgets('selected state is exposed to accessibility', (tester) async {
     final handle = tester.ensureSemantics();
     await pumpHome(tester);
-    await tester.tap(find.byTooltip('Selecionar filas'));
+    await tester.tap(find.byKey(const ValueKey('home-select')));
     await tester.pump();
     await tester.tap(find.text('Caixa 1'));
     await tester.pump();
@@ -112,7 +112,7 @@ void main() {
 
   testWidgets('move to an existing group and exit the mode', (tester) async {
     final groups = await pumpHome(tester);
-    await tester.tap(find.byTooltip('Selecionar filas'));
+    await tester.tap(find.byKey(const ValueKey('home-select')));
     await tester.pump();
     await tester.tap(find.text('Caixa 2'));
     await tester.tap(find.text('Caixa 3'));
@@ -157,7 +157,7 @@ void main() {
   ) async {
     final groups = await pumpHome(tester);
     groups.moveResult = const GroupBatchResult(total: 2, updated: 1);
-    await tester.tap(find.byTooltip('Selecionar filas'));
+    await tester.tap(find.byKey(const ValueKey('home-select')));
     await tester.pump();
     await tester.tap(find.text('Caixa 2'));
     await tester.tap(find.text('Caixa 3'));
@@ -180,7 +180,7 @@ void main() {
         QueueOperator(queueId: 'op1', queueName: 'Da Ana', uid: 'u1'),
       ],
     );
-    await tester.tap(find.byTooltip('Selecionar filas'));
+    await tester.tap(find.byKey(const ValueKey('home-select')));
     await tester.pump();
     expect(find.byType(Checkbox), findsNWidgets(3));
   });

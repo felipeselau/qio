@@ -58,7 +58,7 @@ HomeScreen homeWithPrompts(FakeQueueService queues, HomePrompts prompts) =>
 void main() {
   testWidgets('shows skeleton before the first emission', (tester) async {
     await pumpApp(tester, home());
-    expect(find.text('Minhas filas'), findsOneWidget);
+    expect(find.text('Filas'), findsWidgets);
     expect(find.text('Nenhuma fila ainda'), findsNothing);
     await tick(tester);
   });
@@ -67,7 +67,7 @@ void main() {
     await pumpApp(tester, home());
     await tick(tester);
     expect(find.text('Nenhuma fila ainda'), findsOneWidget);
-    expect(find.text('SOU DONO'), findsNothing);
+    expect(find.text('Minhas filas'), findsNothing);
   });
 
   testWidgets('lists owned queues with status and waiting count', (
@@ -84,11 +84,15 @@ void main() {
     await tick(tester);
     expect(find.text('Padaria'), findsOneWidget);
     expect(find.text('Clinica'), findsOneWidget);
-    expect(find.text('3 pessoas esperando'), findsOneWidget);
-    expect(find.text('1 pessoa esperando'), findsOneWidget);
+    expect(find.text('3'), findsOneWidget);
+    expect(find.text('1'), findsOneWidget);
+    expect(
+      find.bySemanticsLabel(RegExp('Padaria, Aberta, 3 pessoas esperando')),
+      findsOneWidget,
+    );
     expect(find.text('Aberta'), findsOneWidget);
     expect(find.text('Pausada'), findsOneWidget);
-    expect(find.text('SOU DONO'), findsNothing);
+    expect(find.text('Minhas filas'), findsNothing);
   });
 
   testWidgets('shows owner and operator sections together', (tester) async {
@@ -103,11 +107,10 @@ void main() {
     );
     await pumpApp(tester, home(queues: queues, operators: operators));
     await tick(tester);
-    expect(find.text('SOU DONO'), findsOneWidget);
-    expect(find.text('SOU OPERADOR'), findsOneWidget);
+    expect(find.text('Minhas filas'), findsOneWidget);
+    expect(find.text('Sou operador'), findsOneWidget);
     expect(find.text('Padaria'), findsOneWidget);
     expect(find.text('Banco'), findsOneWidget);
-    expect(find.text('Você é operador desta fila'), findsOneWidget);
   });
 
   testWidgets('operator-only user sees the operator section', (tester) async {
@@ -121,8 +124,8 @@ void main() {
     );
     await pumpApp(tester, home(queues: queues, operators: operators));
     await tick(tester);
-    expect(find.text('SOU OPERADOR'), findsOneWidget);
-    expect(find.text('SOU DONO'), findsNothing);
+    expect(find.text('Sou operador'), findsOneWidget);
+    expect(find.text('Minhas filas'), findsNothing);
     expect(find.text('Nenhuma fila ainda'), findsNothing);
   });
 
@@ -147,7 +150,7 @@ void main() {
     );
     await pumpApp(tester, home(operators: operators));
     await tick(tester);
-    expect(find.text('PEDIDOS DE OPERADOR'), findsOneWidget);
+    expect(find.text('Pedidos de operador'), findsOneWidget);
     expect(find.text('Aguardando aprovação'), findsOneWidget);
     expect(find.text('Pedido recusado'), findsOneWidget);
 
@@ -177,35 +180,34 @@ void main() {
       size: const Size(320, 640),
     );
     await tick(tester);
-    expect(find.text('My queues'), findsOneWidget);
+    expect(find.text('Queues'), findsWidgets);
     expect(find.text('Bakery'), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
 
-  testWidgets('app bar no longer has the operator shortcut', (tester) async {
+  testWidgets('bar shows the three tabs and create queue', (tester) async {
     await pumpApp(
       tester,
       home(queues: FakeQueueService(ownerQueues: [fakeQueue('a')])),
     );
     await tick(tester);
-    expect(find.byTooltip('Entrar como operador'), findsNothing);
-    expect(find.byTooltip('Grupos'), findsOneWidget);
-    expect(find.byTooltip('Métricas das filas'), findsOneWidget);
-    expect(find.byTooltip('Minha conta'), findsOneWidget);
+    expect(find.bySemanticsLabel('Filas'), findsWidgets);
+    expect(find.bySemanticsLabel('Métricas'), findsOneWidget);
+    expect(find.bySemanticsLabel('Conta'), findsOneWidget);
+    expect(find.bySemanticsLabel('Criar fila'), findsOneWidget);
+    expect(find.byKey(const ValueKey('home-groups')), findsOneWidget);
   });
 
-  testWidgets('account menu offers account and join as operator', (
-    tester,
-  ) async {
+  testWidgets('account tab offers join as operator', (tester) async {
     await pumpApp(tester, home());
     await tick(tester);
-    final size = tester.getSize(find.byTooltip('Minha conta'));
+    final size = tester.getSize(find.bySemanticsLabel('Conta'));
     expect(size.width, greaterThanOrEqualTo(48));
     expect(size.height, greaterThanOrEqualTo(48));
-    await tester.tap(find.byTooltip('Minha conta'));
+    await tester.tap(find.bySemanticsLabel('Conta'));
     await tick(tester);
     expect(find.text('Minha conta'), findsOneWidget);
-    await tester.tap(find.text('Entrar como operador').last);
+    await tester.tap(find.byKey(const ValueKey('account-join-operator')));
     await tick(tester);
     expect(find.byType(JoinOperatorScreen), findsOneWidget);
   });
@@ -339,7 +341,9 @@ void main() {
       final queues = svc();
       await pumpApp(tester, home(queues: queues));
       await tick(tester);
-      await tester.tap(find.bySemanticsLabel('Pausar fila Padaria'));
+      await tester.tap(find.byTooltip('Ações da fila Padaria'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Pausar'));
       await tester.pumpAndSettle();
       expect(queues.calls.where((c) => c.startsWith('status')), isEmpty);
       await tester.enterText(find.byType(TextField), 'Volto logo');
@@ -358,7 +362,9 @@ void main() {
       final queues = svc();
       await pumpApp(tester, home(queues: queues));
       await tick(tester);
-      await tester.tap(find.bySemanticsLabel('Pausar fila Padaria'));
+      await tester.tap(find.byTooltip('Ações da fila Padaria'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Pausar'));
       await tester.pumpAndSettle();
       await tester.tap(find.text('Cancelar'));
       await tester.pumpAndSettle();
@@ -369,7 +375,9 @@ void main() {
       final queues = svc(status: QueueStatus.paused);
       await pumpApp(tester, home(queues: queues));
       await tick(tester);
-      await tester.tap(find.bySemanticsLabel('Reabrir fila Padaria'));
+      await tester.tap(find.byTooltip('Ações da fila Padaria'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Reabrir'));
       await tester.pumpAndSettle();
       expect(queues.calls, contains('status:a:open'));
     });
@@ -379,7 +387,9 @@ void main() {
         ..statusError = TimeoutException('x');
       await pumpApp(tester, home(queues: queues));
       await tick(tester);
-      await tester.tap(find.bySemanticsLabel('Reabrir fila Padaria'));
+      await tester.tap(find.byTooltip('Ações da fila Padaria'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Reabrir'));
       await tester.pump();
       await tester.pump(const Duration(milliseconds: 300));
       expect(find.byType(SnackBar), findsOneWidget);
@@ -392,9 +402,9 @@ void main() {
     testWidgets('qr action opens the poster screen', (tester) async {
       await pumpApp(tester, home(queues: svc()));
       await tick(tester);
-      await tester.tap(
-        find.bySemanticsLabel('Mostrar QR code da fila Padaria'),
-      );
+      await tester.tap(find.byTooltip('Ações da fila Padaria'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('QR code'));
       await tester.pumpAndSettle();
       expect(find.byType(QrPosterScreen), findsOneWidget);
     });
@@ -421,12 +431,13 @@ void main() {
       );
       await pumpApp(tester, home(queues: queues, operators: operators));
       await tick(tester);
+      expect(find.byTooltip('Ações da fila Banco'), findsNothing);
       expect(find.text('Pausar'), findsNothing);
       expect(find.text('QR code'), findsNothing);
     });
   });
 
-  testWidgets('app bar fits 320dp with 1.5 text scale in pt', (tester) async {
+  testWidgets('shell fits 320dp with 1.5 text scale in pt', (tester) async {
     await pumpApp(
       tester,
       Builder(
@@ -441,7 +452,7 @@ void main() {
     );
     await tick(tester);
     expect(tester.takeException(), isNull);
-    expect(find.byTooltip('Minha conta'), findsOneWidget);
+    expect(find.bySemanticsLabel('Conta'), findsOneWidget);
   });
 
   group('startup prompts', () {
