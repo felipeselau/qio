@@ -1333,5 +1333,19 @@ See `docs/agents/domain.md`.
    que travou; `/triage` quando entrar issue de fora; `/wayfinder` para trabalho grande demais para
    uma sessão. Na dúvida, `/ask-matt`.
 
+### Design e UI (plugin `impeccable`)
+
+Contexto de produto em `PRODUCT.md` e sistema visual em `DESIGN.md` (raiz; lidos por todos os
+comandos `/impeccable`). Vale para `web/` (React) e para o app Flutter (`app/`); o detector
+determinístico de slop cobre melhor HTML/CSS/JSX. Cores e tipografia continuam mandando pelo código
+(`QioPalette`, `design/brand/`); se divergirem do `DESIGN.md`, o código vence e o `DESIGN.md` é
+regenerado (`/impeccable document`).
+
+- Mudança de UI no passo 1: `/impeccable shape <tela>` antes do `/grill-with-docs`.
+- Durante o passo 3: comando estreito na tela tocada (`typeset`, `layout`, `harden`, `adapt`,
+  `clarify`, `onboard`).
+- Antes do PR de UI: `/impeccable critique <tela>`, depois `/impeccable audit <tela>` (P0/P1 resolvidos
+  ou registrados como issue) e `/impeccable polish <tela>`. Goldens mudam: regenerar no PR.
+
 Comandos do projeto: `/deploy <alvo> [dry]` e `/apk [test|pre]` (`.claude/commands/`).
 MCP Firebase via `@firebase-agent`. Regras de shell/estilo são globais em `~/.claude/`.
