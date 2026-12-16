@@ -6,8 +6,53 @@ on:
   pull_request:
     branches: [main]
 
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
 jobs:
+  changes:
+    runs-on: ubuntu-latest
+    outputs:
+      app: ${{ steps.filter.outputs.app }}
+      web: ${{ steps.filter.outputs.web }}
+      functions: ${{ steps.filter.outputs.functions }}
+      rules: ${{ steps.filter.outputs.rules }}
+      apk: ${{ steps.filter.outputs.apk }}
+    steps:
+      - uses: actions/checkout@v4
+        if: github.event_name == 'push'
+      - uses: dorny/paths-filter@v3
+        id: filter
+        with:
+          filters: |
+            ci: &ci
+              - '.github/workflows/ci.yml'
+              - '.github/actions/**'
+            app:
+              - *ci
+              - 'app/**'
+            web:
+              - *ci
+              - 'web/**'
+            functions:
+              - *ci
+              - 'functions/**'
+            rules:
+              - *ci
+              - 'functions/**'
+              - 'rules-tests/**'
+              - 'firestore.rules'
+              - 'database.rules.json'
+              - 'storage.rules'
+              - 'firebase.json'
+            apk:
+              - 'app/pubspec.yaml'
+              - 'app/android/**'
+
   flutter:
+    needs: changes
+    if: github.event_name == 'push' || needs.changes.outputs.app == 'true'
     runs-on: ubuntu-latest
     defaults:
       run:
@@ -51,6 +96,8 @@ jobs:
           if-no-files-found: ignore
 
   web:
+    needs: changes
+    if: github.event_name == 'push' || needs.changes.outputs.web == 'true'
     runs-on: ubuntu-latest
     defaults:
       run:
@@ -82,6 +129,8 @@ jobs:
           retention-days: 1
 
   functions:
+    needs: changes
+    if: github.event_name == 'push' || needs.changes.outputs.functions == 'true'
     runs-on: ubuntu-latest
     defaults:
       run:
@@ -106,24 +155,9 @@ jobs:
             grep 'all files' coverage.txt | sed 's/^# *//' | awk -F'|' '{gsub(/ /,"",$2);gsub(/ /,"",$3);gsub(/ /,"",$4);printf "Linhas: %s%% | Branches: %s%% | Funções: %s%%\n",$2,$3,$4}'
           } >> "$GITHUB_STEP_SUMMARY"
 
-  changes:
-    if: github.event_name == 'pull_request'
-    runs-on: ubuntu-latest
-    outputs:
-      apk: ${{ steps.filter.outputs.apk }}
-    steps:
-      - uses: dorny/paths-filter@v3
-        id: filter
-        with:
-          filters: |
-            apk:
-              - 'app/pubspec.yaml'
-              - 'app/pubspec.lock'
-              - 'app/android/**'
-
   apk-debug:
     needs: changes
-    if: needs.changes.outputs.apk == 'true'
+    if: github.event_name == 'pull_request' && needs.changes.outputs.apk == 'true'
     runs-on: ubuntu-latest
     defaults:
       run:
@@ -142,6 +176,8 @@ jobs:
       - run: flutter build apk --debug
 
   rules:
+    needs: changes
+    if: github.event_name == 'push' || needs.changes.outputs.rules == 'true'
     runs-on: ubuntu-latest
     defaults:
       run:

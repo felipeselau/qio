@@ -63,6 +63,21 @@ volte a subir functions junto das rules.
 1000 (produção sempre usa 1000). Semear 1000 entries disparava ~2000 triggers no emulator e a
 callable `addManualEntry` falhava com `functions/internal` no CI (teste "teto absoluto").
 
+## Guard rails (PR → main)
+
+- `main` protegida por ruleset: só entra por PR com `flutter`, `web`, `functions` e `rules`
+  verdes e branch atualizada; sem push direto nem force push. Só squash; branch apagada no merge.
+- O `ci.yml` roda só os jobs dos módulos alterados (`changes`, dorny/paths-filter); job pulado
+  conta como verde. Mexer em `ci.yml`/`.github/actions` roda tudo. Push em `main` roda tudo.
+- Hook local `pre-push` (`.githooks/`, ative com `git config core.hooksPath .githooks`): format +
+  analyze do app, lint + test do web e test das functions, só dos módulos alterados.
+- `claude-review.yml`: review por IA em todo PR (comentários, não bloqueia); precisa do secret
+  `CLAUDE_CODE_OAUTH_TOKEN` (ou `ANTHROPIC_API_KEY`), senão só deixa um aviso.
+- Fluxo de trabalho: branch → commits → `/code-review` local → PR (template com checklist de
+  deploy) → `gh pr merge --auto --squash` (entra quando o CI passa) → `/deploy`/`/apk` se o PR pedir.
+- Dependabot semanal (npm, pub; actions mensal) em PRs agrupados; secret scanning com push
+  protection e CodeQL ligados no repo.
+
 Sempre rode lint + analyze + test antes de dar uma tarefa como concluída (ver
 `~/.claude/CLAUDE.md`). Em `web/` há testes vitest (`npm test`, `npm run test:coverage`); o CI roda lint, testes e build.
 
