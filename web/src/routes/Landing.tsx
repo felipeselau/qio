@@ -234,7 +234,6 @@ export default function Landing() {
               {t('landing.closing.cta')}
             </a>
             <p className="lp-fine">{t('landing.closing.req')}</p>
-            <p className="lp-fine">{t('landing.credit')}</p>
           </Reveal>
         </section>
       </main>

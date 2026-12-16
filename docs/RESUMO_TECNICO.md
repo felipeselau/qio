@@ -242,7 +242,7 @@ O sistema usa uma abordagem **híbrida** para notificar o cliente:
 
 ## 9. Custos (plano Blaze, cota gratuita)
 
-O projeto está no plano Blaze desde 01/10/2026 (exigido pelas Cloud Functions v2). O custo esperado no volume do TCC fica dentro da cota gratuita.
+O projeto está no plano Blaze desde 01/10/2026 (exigido pelas Cloud Functions v2). O custo esperado no volume atual fica dentro da cota gratuita.
 
 | Serviço                | Limite grátis           | Uso no Qio                        |
 | ---------------------- | ----------------------- | --------------------------------- |
@@ -257,7 +257,6 @@ O projeto está no plano Blaze desde 01/10/2026 (exigido pelas Cloud Functions v
 
 ## 10. Referências
 
-- Especificação original do MVP: [`docs/SPEC.md`](./SPEC.md)
 - Quadro de resultados (testes, cobertura, CI, limitações): [`docs/qualidade.md`](./qualidade.md)
 - App Check: [`docs/APPCHECK.md`](./APPCHECK.md); monitoramento e analytics: [`docs/monitoring.md`](./monitoring.md)
 - Guia de ativação do FCM: [`docs/FCM.md`](./FCM.md)

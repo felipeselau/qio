@@ -341,8 +341,7 @@
       "sub": "Crie a fila, imprima o cartaz com o QR code e comece a chamar.",
       "cta": "Criar minha fila",
       "req": "Para o estabelecimento: app Android ou navegador. Para o cliente: só um navegador."
-    },
-    "credit": "Qio é um projeto de TCC."
+    }
   },
   "slug": {
     "opening": "Abrindo a fila...",

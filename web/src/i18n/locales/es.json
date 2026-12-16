@@ -341,8 +341,7 @@
       "sub": "Crea la fila, imprime el cartel con el código QR y empieza a llamar.",
       "cta": "Crear mi fila",
       "req": "Para el local: app Android o navegador. Para el cliente: solo un navegador."
-    },
-    "credit": "Qio es un proyecto de TCC."
+    }
   },
   "slug": {
     "opening": "Abriendo la fila...",

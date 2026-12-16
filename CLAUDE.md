@@ -1,7 +1,7 @@
 # Qio — Claude Code project guide
 
 Sistema de filas presenciais. Owner cria filas no app Flutter e gera QR; cliente
-entra pela web sem instalar nada. TCC.
+entra pela web sem instalar nada.
 
 ## Módulos
 

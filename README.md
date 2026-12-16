@@ -6,15 +6,13 @@ Sistema de filas para atendimentos presenciais. Proprietários criam filas no ap
 
 | Documento                        | Descrição                                        |
 | -------------------------------- | ------------------------------------------------ |
-| [`docs/INTRODUCAO.md`](docs/INTRODUCAO.md) | **Introdução** — contexto, problemas, impactos, solução e objetivos do trabalho |
 | [`docs/RESUMO_TECNICO.md`](docs/RESUMO_TECNICO.md) | **Resumo técnico completo** — stack, bibliotecas, arquitetura, comunicação entre módulos, modelo de dados, segurança, custos |
-| [`docs/SPEC.md`](docs/SPEC.md)           | Especificação original do MVP — personas, fluxos, escopo (o estado atual está no `CLAUDE.md` e no resumo técnico) |
 | [`docs/FCM.md`](docs/FCM.md)             | Guia de ativação de push notifications (FCM)     |
 | [`docs/APPCHECK.md`](docs/APPCHECK.md)   | App Check nas callables: escopo, rollout e rollback |
 | [`docs/monitoring.md`](docs/monitoring.md) | Logging estruturado, analytics com opt-out e ações manuais no console |
 | [`docs/qualidade.md`](docs/qualidade.md) | **Quadro de resultados** — testes, cobertura, CI e limitações conhecidas |
-| [`docs/testes/`](docs/testes/)           | Casos de teste, ambiente de emulators e roteiro de demonstração |
-| [`docs/arquitetura/`](docs/arquitetura/diagramas.md) | **Arquitetura para o TCC** — [diagramas](docs/arquitetura/diagramas.md) (componentes, `joinQueue`, `callNext`, finalização, modelo de dados), [comparativo com alternativas](docs/arquitetura/comparativo-concorrentes.md), [modelo de ameaças](docs/arquitetura/modelo-de-ameacas.md) e [limitações e trabalhos futuros](docs/arquitetura/limitacoes-e-trabalhos-futuros.md) |
+| [`docs/testes/`](docs/testes/)           | Casos de teste e ambiente de emulators |
+| [`docs/arquitetura/`](docs/arquitetura/diagramas.md) | **Arquitetura** — [diagramas](docs/arquitetura/diagramas.md) (componentes, `joinQueue`, `callNext`, finalização, modelo de dados), [comparativo com alternativas](docs/arquitetura/comparativo-concorrentes.md), [modelo de ameaças](docs/arquitetura/modelo-de-ameacas.md) e [limitações e trabalhos futuros](docs/arquitetura/limitacoes-e-trabalhos-futuros.md) |
 | [`docs/usabilidade/`](docs/usabilidade/README.md) | **Teste de usabilidade (SUS)** — plano, [roteiro de tarefas](docs/usabilidade/roteiro-tarefas.md), [formulário SUS](docs/usabilidade/formulario-sus.md), [termo de consentimento](docs/usabilidade/termo-consentimento.md), [ficha de observação](docs/usabilidade/ficha-observacao.md) e [modelo de relatório](docs/usabilidade/relatorio-modelo.md); nenhum ciclo executado ainda |
 | [`CHANGELOG.md`](CHANGELOG.md)           | Histórico de versões do app |
 | [`CLAUDE.md`](CLAUDE.md)                 | Guia de módulos, comandos, modelo de dados e decisões de cada funcionalidade |
@@ -110,8 +108,7 @@ flutter build apk --release
 ## Referências técnicas
 
 Ver [`docs/RESUMO_TECNICO.md`](docs/RESUMO_TECNICO.md) para visão técnica completa.
-Ver [`docs/SPEC.md`](docs/SPEC.md) para a especificação original do MVP (personas, fluxos e escopo inicial).
 
 ## Licença
 
-© 2026 Luiz Felipe Scheffer Selau. **Todos os direitos reservados.** O código está público apenas para consulta e avaliação acadêmica; não há licença para copiar, modificar, distribuir ou usar comercialmente sem autorização por escrito. Veja [`LICENSE`](LICENSE). Componentes de terceiros (como a fonte Inter, SIL OFL 1.1) mantêm suas próprias licenças.
+© 2026 Luiz Felipe Scheffer Selau. **Todos os direitos reservados.** O código está público apenas para consulta; não há licença para copiar, modificar, distribuir ou usar comercialmente sem autorização por escrito. Veja [`LICENSE`](LICENSE). Componentes de terceiros (como a fonte Inter, SIL OFL 1.1) mantêm suas próprias licenças.
