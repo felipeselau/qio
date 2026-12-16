@@ -27,9 +27,13 @@ npm run lint       # oxlint
 flutter pub get
 flutter analyze lib test   # roda no CI
 flutter test               # roda no CI
-flutter run
+../ops/dev-web.sh          # dev: Flutter web (web-server, localhost:5300) nos emulators; suba ops/demo-up.sh antes
 flutter test --update-goldens --tags golden   # regenera app/test/goldens
 ```
+Desenvolvimento local é **só Flutter web** (`ops/dev-web.sh`). Com `USE_EMULATORS=true` o app
+liga Auth, Firestore, RTDB, Functions (us-central1, 5001) e Storage (9199) nos emulators. Push,
+Crashlytics e login Google não existem na web: teste-os por APK. O APK debug é gerado no CI
+(`apk-debug`); release exige `app/android/key.properties` e o Android SDK.
 Goldens (Ahem, tolerância 0,5%, `app/test/goldens/README.md`) rodam no `flutter test`
 e no CI; mudança visual intencional exige regenerá-los no PR.
 
