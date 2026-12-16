@@ -494,7 +494,12 @@ class _MetricsScreenState extends State<MetricsScreen> {
         : DeltaBadge(metric: key, delta: report.deltas[key]!);
     return ListView(
       controller: _scroll,
-      padding: const EdgeInsets.all(16),
+      padding: EdgeInsets.fromLTRB(
+        16,
+        16,
+        16,
+        16 + MediaQuery.paddingOf(context).bottom,
+      ),
       children: [
         Wrap(
           spacing: 8,

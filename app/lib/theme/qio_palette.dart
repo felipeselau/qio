@@ -23,6 +23,14 @@ class QioPalette extends ThemeExtension<QioPalette> {
     required this.statusOpenText,
     required this.statusPausedText,
     required this.statusClosedText,
+    required this.ground,
+    required this.cell,
+    required this.line,
+    required this.lit,
+    required this.unlit,
+    required this.glass,
+    required this.glassEdge,
+    required this.selectedTint,
   });
 
   final Color background;
@@ -45,6 +53,14 @@ class QioPalette extends ThemeExtension<QioPalette> {
   final Color statusOpenText;
   final Color statusPausedText;
   final Color statusClosedText;
+  final Color ground;
+  final Color cell;
+  final Color line;
+  final Color lit;
+  final Color unlit;
+  final Color glass;
+  final Color glassEdge;
+  final Color selectedTint;
 
   static const QioPalette light = QioPalette(
     background: Color(0xFFF9FAFB),
@@ -67,6 +83,14 @@ class QioPalette extends ThemeExtension<QioPalette> {
     statusOpenText: Color(0xFF047857),
     statusPausedText: Color(0xFF92400E),
     statusClosedText: Color(0xFFB91C1C),
+    ground: Color(0xFFEEF1F5),
+    cell: Color(0xFFFFFFFF),
+    line: Color(0xFFDCE1E8),
+    lit: Color(0xFF1D4ED8),
+    unlit: Color(0xFF7B8494),
+    glass: Color(0xC7FFFFFF),
+    glassEdge: Color(0x1F0F172A),
+    selectedTint: Color(0x1A2563EB),
   );
 
   static const QioPalette dark = QioPalette(
@@ -90,6 +114,14 @@ class QioPalette extends ThemeExtension<QioPalette> {
     statusOpenText: Color(0xFF34D399),
     statusPausedText: Color(0xFFFBBF24),
     statusClosedText: Color(0xFFFCA5A5),
+    ground: Color(0xFF0A0E15),
+    cell: Color(0xFF121822),
+    line: Color(0xFF232C3A),
+    lit: Color(0xFF60A5FA),
+    unlit: Color(0xFF8A93A5),
+    glass: Color(0xC7161D29),
+    glassEdge: Color(0x24FFFFFF),
+    selectedTint: Color(0x2960A5FA),
   );
 
   static QioPalette forBrightness(Brightness b) =>
@@ -117,6 +149,14 @@ class QioPalette extends ThemeExtension<QioPalette> {
     Color? statusOpenText,
     Color? statusPausedText,
     Color? statusClosedText,
+    Color? ground,
+    Color? cell,
+    Color? line,
+    Color? lit,
+    Color? unlit,
+    Color? glass,
+    Color? glassEdge,
+    Color? selectedTint,
   }) {
     return QioPalette(
       background: background ?? this.background,
@@ -139,6 +179,14 @@ class QioPalette extends ThemeExtension<QioPalette> {
       statusOpenText: statusOpenText ?? this.statusOpenText,
       statusPausedText: statusPausedText ?? this.statusPausedText,
       statusClosedText: statusClosedText ?? this.statusClosedText,
+      ground: ground ?? this.ground,
+      cell: cell ?? this.cell,
+      line: line ?? this.line,
+      lit: lit ?? this.lit,
+      unlit: unlit ?? this.unlit,
+      glass: glass ?? this.glass,
+      glassEdge: glassEdge ?? this.glassEdge,
+      selectedTint: selectedTint ?? this.selectedTint,
     );
   }
 
@@ -167,6 +215,14 @@ class QioPalette extends ThemeExtension<QioPalette> {
       statusOpenText: l(statusOpenText, other.statusOpenText),
       statusPausedText: l(statusPausedText, other.statusPausedText),
       statusClosedText: l(statusClosedText, other.statusClosedText),
+      ground: l(ground, other.ground),
+      cell: l(cell, other.cell),
+      line: l(line, other.line),
+      lit: l(lit, other.lit),
+      unlit: l(unlit, other.unlit),
+      glass: l(glass, other.glass),
+      glassEdge: l(glassEdge, other.glassEdge),
+      selectedTint: l(selectedTint, other.selectedTint),
     );
   }
 }

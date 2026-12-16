@@ -197,7 +197,12 @@ void main() {
 
     testWidgets('ungrouped section has no menu', (tester) async {
       await pumpHome(tester);
-      expect(find.byIcon(Icons.more_vert), findsNWidgets(2));
+      expect(
+        find.byWidgetPredicate(
+          (w) => w is Tooltip && (w.message ?? '').startsWith('Ações em lote'),
+        ),
+        findsNWidgets(2),
+      );
     });
 
     testWidgets('all open offers pause and close, not reopen', (tester) async {

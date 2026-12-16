@@ -529,7 +529,7 @@ abstract class AppLocalizations {
   /// No description provided for @tourHomeFabBody.
   ///
   /// In pt, this message translates to:
-  /// **'Toque no + para criar uma fila e gerar o QR code.'**
+  /// **'Toque em Criar fila, na barra de baixo, para criar uma fila e gerar o QR code.'**
   String get tourHomeFabBody;
 
   /// No description provided for @tourHomeQueueTitle.
@@ -541,7 +541,7 @@ abstract class AppLocalizations {
   /// No description provided for @tourHomeQueueBody.
   ///
   /// In pt, this message translates to:
-  /// **'Toque no cartão para abrir o painel e chamar as pessoas. Pause ou mostre o QR code pelos atalhos do cartão.'**
+  /// **'Toque na linha para abrir o painel e chamar as pessoas. Pausar e QR code ficam no menu de ações da linha.'**
   String get tourHomeQueueBody;
 
   /// No description provided for @emptyQueuesTitle.
@@ -2935,7 +2935,7 @@ abstract class AppLocalizations {
   /// No description provided for @tourHomeAccountBody.
   ///
   /// In pt, this message translates to:
-  /// **'Aqui ficam sua conta e a opção de entrar como operador com um código de convite.'**
+  /// **'Na aba Conta ficam sua conta e a opção de entrar como operador com um código de convite.'**
   String get tourHomeAccountBody;
 
   /// No description provided for @quickQr.
@@ -5903,6 +5903,66 @@ abstract class AppLocalizations {
   /// In pt, this message translates to:
   /// **'Saber quais horários são movimentados sempre, e não por acaso.'**
   String get biUseSeasonPattern;
+
+  /// No description provided for @tabQueues.
+  ///
+  /// In pt, this message translates to:
+  /// **'Filas'**
+  String get tabQueues;
+
+  /// No description provided for @tabMetrics.
+  ///
+  /// In pt, this message translates to:
+  /// **'Métricas'**
+  String get tabMetrics;
+
+  /// No description provided for @tabAccount.
+  ///
+  /// In pt, this message translates to:
+  /// **'Conta'**
+  String get tabAccount;
+
+  /// No description provided for @waitingLabel.
+  ///
+  /// In pt, this message translates to:
+  /// **'esperando'**
+  String get waitingLabel;
+
+  /// No description provided for @selectShort.
+  ///
+  /// In pt, this message translates to:
+  /// **'Selecionar'**
+  String get selectShort;
+
+  /// No description provided for @queueActionsLabel.
+  ///
+  /// In pt, this message translates to:
+  /// **'Ações da fila {name}'**
+  String queueActionsLabel(String name);
+
+  /// No description provided for @sectionOwnerTitle.
+  ///
+  /// In pt, this message translates to:
+  /// **'Minhas filas'**
+  String get sectionOwnerTitle;
+
+  /// No description provided for @sectionOperatorTitle.
+  ///
+  /// In pt, this message translates to:
+  /// **'Sou operador'**
+  String get sectionOperatorTitle;
+
+  /// No description provided for @sectionRequestsTitle.
+  ///
+  /// In pt, this message translates to:
+  /// **'Pedidos de operador'**
+  String get sectionRequestsTitle;
+
+  /// No description provided for @navLabel.
+  ///
+  /// In pt, this message translates to:
+  /// **'Navegação principal'**
+  String get navLabel;
 }
 
 class _AppLocalizationsDelegate

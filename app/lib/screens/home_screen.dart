@@ -1,9 +1,9 @@
 import 'dart:async';
+import 'dart:math' as math;
 
 import 'package:app_links/app_links.dart';
 import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:flutter/material.dart';
-import 'package:tutorial_coach_mark/tutorial_coach_mark.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 import '../l10n/app_localizations.dart';
@@ -19,6 +19,7 @@ import '../services/goal_risk.dart';
 import '../services/group_service.dart';
 import '../services/home_grouping.dart';
 import '../services/join_url.dart';
+import '../services/haptics.dart';
 import '../services/home_prompts.dart';
 import '../services/push_service.dart';
 import '../services/queue_sort.dart';
@@ -29,17 +30,14 @@ import '../theme/qio_colors.dart';
 import '../theme/qio_text_styles.dart';
 import '../widgets/group_alerts_dialog.dart';
 import '../widgets/group_batch_menu.dart';
-import '../widgets/group_chip.dart';
 import '../widgets/group_picker.dart';
 import '../widgets/move_to_group_sheet.dart';
-import '../widgets/qio_avatar.dart';
-import '../widgets/qio_badge.dart';
 import '../widgets/onboarding_tour.dart';
-import '../widgets/qio_card.dart';
 import '../widgets/qio_empty_state.dart';
-import '../widgets/qio_skeleton.dart';
 import '../widgets/queue_panel/status_message_dialog.dart';
 import '../widgets/qio_responsive_body.dart';
+import '../widgets/shell/glass_bar.dart';
+import '../widgets/shell/queue_row.dart';
 import 'account_screen.dart';
 import 'create_queue_screen.dart';
 import 'groups_screen.dart';
@@ -48,8 +46,6 @@ import 'metrics_screen.dart';
 import 'qr_poster_screen.dart';
 import 'queue_panel_screen.dart';
 import '../theme/qio_palette.dart';
-
-enum _AccountAction { account, operator }
 
 class HomeScreen extends StatefulWidget {
   const HomeScreen({
@@ -128,6 +124,7 @@ class _HomeScreenState extends State<HomeScreen> {
   }
 
   void _enterSelection([String? queueId]) {
+    if (queueId != null) Haptics.instance.selection();
     setState(() {
       _selecting = true;
       _selected = {?queueId};
@@ -408,6 +405,52 @@ class _HomeScreenState extends State<HomeScreen> {
     );
   }
 
+  int _tab = 0;
+  final Set<int> _visited = {0};
+
+  void _selectTab(int index) {
+    if (index == _tab) return;
+    setState(() {
+      _tab = index;
+      _visited.add(index);
+    });
+  }
+
+  void _openCreate() => Navigator.of(
+    context,
+  ).push(MaterialPageRoute(builder: (_) => const CreateQueueScreen()));
+
+  void _openJoinOperator() => Navigator.of(
+    context,
+  ).push(MaterialPageRoute(builder: (_) => const JoinOperatorScreen()));
+
+  void _openPanel(String queueId, String name, {required bool isOwner}) =>
+      Navigator.of(context).push(
+        MaterialPageRoute(
+          builder: (_) => QueuePanelScreen(
+            queueId: queueId,
+            queueName: name,
+            isOwner: isOwner,
+          ),
+        ),
+      );
+
+  void _openGroups() {
+    showModalBottomSheet<void>(
+      context: context,
+      isScrollControlled: true,
+      useSafeArea: true,
+      backgroundColor: Colors.transparent,
+      builder: (_) => FractionallySizedBox(
+        heightFactor: 0.92,
+        child: ClipRRect(
+          borderRadius: const BorderRadius.vertical(top: Radius.circular(20)),
+          child: const GroupsScreen(),
+        ),
+      ),
+    );
+  }
+
   @override
   void dispose() {
     _controller.removeListener(_onControllerChanged);
@@ -427,7 +470,7 @@ class _HomeScreenState extends State<HomeScreen> {
   final _firstQueueKey = GlobalKey();
 
   Future<void> _runTour() async {
-    if (!mounted) return;
+    if (!mounted || _tab != 0) return;
     final hasOwned = _controller.ownedQueues.isNotEmpty;
     final l10n = AppLocalizations.of(context);
     await showOnboardingTour(context, OnboardingTour.home, [
@@ -435,7 +478,6 @@ class _HomeScreenState extends State<HomeScreen> {
         key: _fabKey,
         title: l10n.tourHomeFabTitle,
         body: l10n.tourHomeFabBody,
-        shape: ShapeLightFocus.Circle,
         above: true,
       ),
       if (hasOwned)
@@ -448,7 +490,7 @@ class _HomeScreenState extends State<HomeScreen> {
         key: _accountKey,
         title: l10n.tourHomeAccountTitle,
         body: l10n.tourHomeAccountBody,
-        shape: ShapeLightFocus.Circle,
+        above: true,
       ),
     ]);
   }
@@ -456,176 +498,145 @@ class _HomeScreenState extends State<HomeScreen> {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    final user = (widget.auth ?? AuthService.instance).currentUser;
     final selectedCount = _selectedOwned().length;
     return PopScope(
-      canPop: !_selecting,
+      canPop: !_selecting && _tab == 0,
       onPopInvokedWithResult: (didPop, _) {
-        if (!didPop && !_moving) _exitSelection();
+        if (didPop) return;
+        if (_selecting) {
+          if (!_moving) _exitSelection();
+          return;
+        }
+        _selectTab(0);
       },
       child: Scaffold(
-        backgroundColor: context.qio.gray100,
-        appBar: _selecting
-            ? AppBar(
-                backgroundColor: context.qio.surface,
-                leading: IconButton(
-                  tooltip: l10n.selectionExit,
-                  icon: const Icon(Icons.close),
-                  onPressed: _moving ? null : _exitSelection,
-                ),
-                title: Text(
-                  l10n.selectionCount(selectedCount),
-                  style: context.qioText.heading2.copyWith(
-                    fontWeight: FontWeight.w700,
-                    color: context.qio.textPrimary,
-                  ),
-                ),
-              )
-            : AppBar(
-                backgroundColor: context.qio.surface,
-                title: Text(
-                  l10n.myQueues,
-                  style: context.qioText.heading2.copyWith(
-                    fontWeight: FontWeight.w700,
-                    color: context.qio.textPrimary,
-                  ),
-                ),
-                actions: [
-                  ListenableBuilder(
-                    listenable: _controller,
-                    builder: (context, _) => _controller.ownedQueues.isEmpty
-                        ? const SizedBox.shrink()
-                        : IconButton(
-                            tooltip: l10n.queueSelect,
-                            icon: const Icon(
-                              Icons.checklist,
-                              color: QioColors.primary,
-                            ),
-                            onPressed: _enterSelection,
-                          ),
-                  ),
-                  ListenableBuilder(
-                    listenable: _controller,
-                    builder: (context, _) => _controller.ownedQueues.isEmpty
-                        ? const SizedBox.shrink()
-                        : IconButton(
-                            tooltip: l10n.groups,
-                            icon: const Icon(
-                              Icons.folder_outlined,
-                              color: QioColors.primary,
-                            ),
-                            onPressed: () => Navigator.of(context).push(
-                              MaterialPageRoute(
-                                builder: (_) => const GroupsScreen(),
-                              ),
-                            ),
-                          ),
-                  ),
-                  IconButton(
-                    tooltip: l10n.metricsTooltip,
-                    icon: const Icon(Icons.bar_chart, color: QioColors.primary),
-                    onPressed: () => Navigator.of(context).push(
-                      MaterialPageRoute(builder: (_) => const MetricsScreen()),
-                    ),
-                  ),
-                  PopupMenuButton<_AccountAction>(
-                    key: _accountKey,
-                    tooltip: l10n.accountTitle,
-                    padding: EdgeInsets.zero,
-                    constraints: const BoxConstraints(
-                      minWidth: 48,
-                      minHeight: 48,
-                    ),
-                    onSelected: (action) => Navigator.of(context).push(
-                      MaterialPageRoute(
-                        builder: (_) => switch (action) {
-                          _AccountAction.account => const AccountScreen(),
-                          _AccountAction.operator => const JoinOperatorScreen(),
-                        },
-                      ),
-                    ),
-                    itemBuilder: (_) => [
-                      PopupMenuItem(
-                        value: _AccountAction.account,
-                        child: Text(l10n.accountTitle),
-                      ),
-                      PopupMenuItem(
-                        value: _AccountAction.operator,
-                        child: Text(l10n.joinAsOperator),
-                      ),
-                    ],
-                    child: SizedBox(
-                      width: 48,
-                      height: 48,
-                      child: Center(
-                        child: QioAvatar(
-                          name: user?.displayName ?? user?.email ?? 'Q',
-                          size: 36,
-                        ),
-                      ),
-                    ),
-                  ),
-                  const SizedBox(width: 4),
-                ],
-              ),
-        body: QioResponsiveBody(
-          child: ListenableBuilder(
-            listenable: _controller,
-            builder: (context, _) {
-              if (_controller.hasError) {
-                return QioErrorState(onRetry: _controller.retry);
-              }
-              if (_controller.isLoading) return const QioSkeletonList();
-              return _buildBody(
-                _controller.ownedQueues,
-                _controller.operatingQueues,
-                _controller.pendingRequests,
-              );
-            },
-          ),
+        extendBody: true,
+        backgroundColor: context.qio.ground,
+        body: IndexedStack(
+          index: _tab,
+          children: [
+            _queuesTab(l10n),
+            if (_visited.contains(1))
+              MetricsScreen(queues: widget.queues)
+            else
+              const SizedBox.shrink(),
+            if (_visited.contains(2))
+              AccountScreen(auth: widget.auth)
+            else
+              const SizedBox.shrink(),
+          ],
         ),
         bottomNavigationBar: _selecting
-            ? _SelectionBar(
+            ? GlassSelectionBar(
                 count: selectedCount,
                 busy: _moving,
                 onMove: _moveSelected,
+                onExit: _exitSelection,
               )
-            : null,
-        floatingActionButton: Visibility(
-          visible: !_selecting,
-          maintainState: true,
-          child: FloatingActionButton(
-            key: _fabKey,
-            tooltip: l10n.createQueue,
-            onPressed: () => Navigator.of(context).push(
-              MaterialPageRoute(builder: (_) => const CreateQueueScreen()),
-            ),
-            child: const Icon(Icons.add),
-          ),
+            : GlassNavBar(
+                index: _tab,
+                onSelect: _selectTab,
+                onCreate: _openCreate,
+                createKey: _fabKey,
+                tabs: [
+                  GlassBarTab(
+                    key: const ValueKey('tab-queues'),
+                    icon: Icons.view_agenda_outlined,
+                    selectedIcon: Icons.view_agenda,
+                    label: l10n.tabQueues,
+                  ),
+                  GlassBarTab(
+                    key: const ValueKey('tab-metrics'),
+                    icon: Icons.insights_outlined,
+                    selectedIcon: Icons.insights,
+                    label: l10n.tabMetrics,
+                  ),
+                  GlassBarTab(
+                    key: _accountKey,
+                    icon: Icons.person_outline,
+                    selectedIcon: Icons.person,
+                    label: l10n.tabAccount,
+                  ),
+                ],
+              ),
+      ),
+    );
+  }
+
+  Widget _queuesTab(AppLocalizations l10n) {
+    return SafeArea(
+      bottom: false,
+      child: QioResponsiveBody(
+        child: ListenableBuilder(
+          listenable: _controller,
+          builder: (context, _) {
+            final bottom = MediaQuery.paddingOf(context).bottom + 32;
+            final header = _TitleRow(
+              title: l10n.tabQueues,
+              actions: _controller.ownedQueues.isEmpty || _selecting
+                  ? const []
+                  : [
+                      _HeaderAction(
+                        key: const ValueKey('home-groups'),
+                        icon: Icons.folder_outlined,
+                        label: l10n.groups,
+                        onPressed: _openGroups,
+                      ),
+                      _HeaderAction(
+                        key: const ValueKey('home-select'),
+                        icon: Icons.checklist,
+                        label: l10n.selectShort,
+                        semanticLabel: l10n.queueSelect,
+                        onPressed: _enterSelection,
+                      ),
+                    ],
+            );
+            if (_controller.hasError) {
+              return Column(
+                children: [
+                  header,
+                  Expanded(child: QioErrorState(onRetry: _controller.retry)),
+                ],
+              );
+            }
+            if (_controller.isLoading) {
+              return ListView(
+                padding: EdgeInsets.fromLTRB(16, 0, 16, bottom),
+                children: [
+                  header,
+                  const SizedBox(height: 8),
+                  const _SkeletonBlock(),
+                ],
+              );
+            }
+            return _buildBody(
+              header,
+              bottom,
+              _controller.ownedQueues,
+              _controller.operatingQueues,
+              _controller.pendingRequests,
+            );
+          },
         ),
       ),
     );
   }
 
   Widget _buildBody(
+    Widget header,
+    double bottom,
     List<Queue> owned,
     List<QueueOperator> operating,
     List<OperatorRequest> requests,
   ) {
     final l10n = AppLocalizations.of(context);
     if (owned.isEmpty && operating.isEmpty && requests.isEmpty) {
-      return QioEmptyState(
-        icon: Icons.qr_code_2,
-        title: l10n.emptyQueuesTitle,
-        message: l10n.emptyQueuesBody,
-        actionLabel: l10n.createQueue,
-        onAction: () => Navigator.of(
-          context,
-        ).push(MaterialPageRoute(builder: (_) => const CreateQueueScreen())),
-        secondaryLabel: l10n.joinAsOperator,
-        onSecondary: () => Navigator.of(
-          context,
-        ).push(MaterialPageRoute(builder: (_) => const JoinOperatorScreen())),
+      return ListView(
+        padding: EdgeInsets.fromLTRB(16, 0, 16, bottom),
+        children: [
+          header,
+          _EmptyQueues(onJoinOperator: _openJoinOperator),
+        ],
       );
     }
     final showHeaders = operating.isNotEmpty || requests.isNotEmpty;
@@ -649,49 +660,49 @@ class _HomeScreenState extends State<HomeScreen> {
     final visible = grouped
         ? [for (final s in visibleSections) ...s.queues]
         : arrange(owned);
+    final scaleMax = [
+      for (final q in owned) _waiting[q.id] ?? 0,
+      for (final o in operating) _waiting[o.queueId] ?? 0,
+    ].fold(0, math.max);
     var firstKeyUsed = false;
-    final groupNames = {for (final g in _controller.groups) g.id: g.name};
-    Widget ownerCard(
-      Queue q, {
-      bool visibleNow = true,
-      bool showGroup = false,
-    }) {
+
+    Widget ownerRow(Queue q, {bool visibleNow = true}) {
       final useKey = visibleNow && !firstKeyUsed;
       if (useKey) firstKeyUsed = true;
-      return Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          SizedBox(
-            key: useKey ? _firstQueueKey : null,
-            child: _QueueCard(
-              key: ValueKey(q.id),
-              queue: q,
-              isOwner: true,
-              waiting: _waiting[q.id] ?? 0,
-              queues: _queues,
-              groupName: showGroup
-                  ? groupNames[resolveGroupId(q, _controller.groups)]
-                  : null,
-              selecting: _selecting,
-              selected: _selected.contains(q.id),
-              onToggleSelect: () => _toggleSelect(q.id),
-              onLongPress: _selecting || _moving
-                  ? null
-                  : () => _enterSelection(q.id),
-            ),
-          ),
-          const SizedBox(height: 16),
-        ],
+      final waiting = _waiting[q.id] ?? 0;
+      final atRisk = waitGoalAtRisk(
+        estimatedWaitMin(waiting, manual: q.avgServiceMin),
+        q.goals,
+      );
+      return KeyedSubtree(
+        key: useKey ? _firstQueueKey : null,
+        child: QueueRow(
+          key: ValueKey(q.id),
+          queue: q,
+          waiting: waiting,
+          scaleMax: scaleMax,
+          warning: atRisk ? l10n.goalRiskTitle : null,
+          onTap: () => _openPanel(q.id, q.name, isOwner: true),
+          selecting: _selecting,
+          selected: _selected.contains(q.id),
+          onToggleSelect: () => _toggleSelect(q.id),
+          onLongPress: _selecting || _moving
+              ? null
+              : () => _enterSelection(q.id),
+          menu: _selecting ? null : _QueueMenu(queue: q, queues: _queues),
+        ),
       );
     }
 
     final searching = tools && foldForSearch(_query).isNotEmpty;
     return ListView(
-      padding: const EdgeInsets.all(20),
+      padding: EdgeInsets.fromLTRB(16, 0, 16, bottom),
       children: [
-        if (showHeaders && owned.isNotEmpty) _sectionTitle(l10n.sectionOwner),
+        header,
         if (tools) _buildTools(l10n),
-        if (tools && visible.isEmpty) ...[
+        if (showHeaders && owned.isNotEmpty && !grouped)
+          ShellSectionHeader(title: l10n.sectionOwnerTitle),
+        if (tools && visible.isEmpty)
           Padding(
             padding: const EdgeInsets.symmetric(vertical: 24),
             child: Text(
@@ -702,7 +713,6 @@ class _HomeScreenState extends State<HomeScreen> {
               ),
             ),
           ),
-        ],
         if (grouped)
           for (final s in visibleSections)
             _GroupSection(
@@ -724,28 +734,42 @@ class _HomeScreenState extends State<HomeScreen> {
               onToggle: searching ? null : () => _toggleSection(s.id),
               children: [
                 for (final q in s.queues)
-                  ownerCard(
+                  ownerRow(
                     q,
                     visibleNow: searching || !_collapsed.contains(s.id),
                   ),
               ],
             )
-        else
-          for (final q in visible) ownerCard(q, showGroup: true),
-        if (operating.isNotEmpty) _sectionTitle(l10n.sectionOperator),
-        for (final op in operating) ...[
-          _OperatorQueueCard(
-            key: ValueKey('op-${op.queueId}'),
-            operator: op,
-            waiting: _waiting[op.queueId] ?? 0,
-            queues: _queues,
-          ),
-          const SizedBox(height: 16),
+        else if (visible.isNotEmpty) ...[
+          if (!showHeaders) const SizedBox(height: 8),
+          const ColumnCaption(),
+          QueueBlock(children: [for (final q in visible) ownerRow(q)]),
         ],
-        if (requests.isNotEmpty) _sectionTitle(l10n.sectionRequests),
-        for (final r in requests) ...[
-          _RequestCard(request: r, operators: _operators),
-          const SizedBox(height: 16),
+        if (operating.isNotEmpty) ...[
+          ShellSectionHeader(title: l10n.sectionOperatorTitle),
+          const ColumnCaption(),
+          QueueBlock(
+            children: [
+              for (final op in operating)
+                _OperatorRow(
+                  key: ValueKey('op-${op.queueId}'),
+                  operator: op,
+                  waiting: _waiting[op.queueId] ?? 0,
+                  scaleMax: scaleMax,
+                  queues: _queues,
+                  onOpen: (q) => _openPanel(q.id, q.name, isOwner: false),
+                ),
+            ],
+          ),
+        ],
+        if (requests.isNotEmpty) ...[
+          ShellSectionHeader(title: l10n.sectionRequestsTitle),
+          QueueBlock(
+            children: [
+              for (final r in requests)
+                _RequestRow(request: r, operators: _operators),
+            ],
+          ),
         ],
       ],
     );
@@ -757,69 +781,268 @@ class _HomeScreenState extends State<HomeScreen> {
       QueueSort.recent => l10n.sortByRecent,
       QueueSort.waiting => l10n.sortByWaiting,
     };
+    final p = context.qio;
+    final border = OutlineInputBorder(
+      borderRadius: BorderRadius.circular(14),
+      borderSide: BorderSide(color: p.line),
+    );
+    final compact = isLargeText(context);
+    final sortButton = PopupMenuButton<QueueSort>(
+      key: const ValueKey('home-sort'),
+      tooltip: l10n.sortQueues,
+      initialValue: _sort,
+      onSelected: _setSort,
+      itemBuilder: (_) => [
+        for (final sort in QueueSort.values)
+          CheckedPopupMenuItem(
+            value: sort,
+            checked: sort == _sort,
+            child: Text(label(sort)),
+          ),
+      ],
+      child: Semantics(
+        button: true,
+        label: '${l10n.sortQueues}: ${label(_sort)}',
+        excludeSemantics: true,
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(minHeight: 48, minWidth: 48),
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 8),
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                Icon(Icons.sort, size: 20, color: p.primaryText),
+                ...[
+                  const SizedBox(width: 6),
+                  Text(
+                    label(_sort),
+                    style: context.qioText.bodyMedium.copyWith(
+                      color: p.primaryText,
+                    ),
+                  ),
+                ],
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
     return Padding(
-      padding: const EdgeInsets.only(bottom: 16),
-      child: Row(
+      padding: const EdgeInsets.only(top: 4, bottom: 4),
+      child: Builder(
+        builder: (context) {
+          final search = TextField(
+            controller: _searchController,
+            onChanged: (v) => setState(() => _query = v),
+            textInputAction: TextInputAction.search,
+            decoration: InputDecoration(
+              hintText: l10n.searchQueuesHint,
+              prefixIcon: const Icon(Icons.search),
+              suffixIcon: _query.isEmpty
+                  ? null
+                  : IconButton(
+                      tooltip: l10n.clear,
+                      icon: const Icon(Icons.close),
+                      onPressed: () {
+                        _searchController.clear();
+                        setState(() => _query = '');
+                      },
+                    ),
+              filled: true,
+              fillColor: p.cell,
+              border: border,
+              enabledBorder: border,
+              constraints: const BoxConstraints(minHeight: 48),
+            ),
+          );
+          if (compact) {
+            return Column(
+              crossAxisAlignment: CrossAxisAlignment.end,
+              children: [search, sortButton],
+            );
+          }
+          return Row(
+            children: [
+              Expanded(child: search),
+              const SizedBox(width: 4),
+              sortButton,
+            ],
+          );
+        },
+      ),
+    );
+  }
+}
+
+class _TitleRow extends StatelessWidget {
+  const _TitleRow({required this.title, required this.actions});
+
+  final String title;
+  final List<Widget> actions;
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(4, 20, 0, 12),
+      child: Wrap(
+        alignment: WrapAlignment.spaceBetween,
+        crossAxisAlignment: WrapCrossAlignment.center,
+        spacing: 8,
+        runSpacing: 4,
         children: [
-          Expanded(
-            child: TextField(
-              controller: _searchController,
-              onChanged: (v) => setState(() => _query = v),
-              textInputAction: TextInputAction.search,
-              decoration: InputDecoration(
-                hintText: l10n.searchQueuesHint,
-                prefixIcon: const Icon(Icons.search),
-                suffixIcon: _query.isEmpty
-                    ? null
-                    : IconButton(
-                        tooltip: l10n.clear,
-                        icon: const Icon(Icons.close),
-                        onPressed: () {
-                          _searchController.clear();
-                          setState(() => _query = '');
-                        },
-                      ),
-                isDense: false,
-                constraints: const BoxConstraints(minHeight: 48),
+          Semantics(
+            header: true,
+            child: Text(
+              title,
+              textScaler: MediaQuery.textScalerOf(
+                context,
+              ).clamp(maxScaleFactor: 1.5),
+              style: context.qioText.display.copyWith(
+                color: context.qio.textPrimary,
+                letterSpacing: -0.6,
+                height: 1.1,
               ),
             ),
           ),
-          const SizedBox(width: 4),
-          PopupMenuButton<QueueSort>(
-            tooltip: l10n.sortQueues,
-            padding: EdgeInsets.zero,
-            constraints: const BoxConstraints(minWidth: 48, minHeight: 48),
-            initialValue: _sort,
-            onSelected: _setSort,
-            itemBuilder: (_) => [
-              for (final sort in QueueSort.values)
-                CheckedPopupMenuItem(
-                  value: sort,
-                  checked: sort == _sort,
-                  child: Text(label(sort)),
-                ),
-            ],
-            child: const SizedBox(
-              width: 48,
-              height: 48,
-              child: Icon(Icons.sort),
-            ),
-          ),
+          if (actions.isNotEmpty) Wrap(children: actions),
         ],
       ),
     );
   }
+}
 
-  Widget _sectionTitle(String text) {
-    return Padding(
-      padding: const EdgeInsets.only(bottom: 12),
-      child: Text(
-        text,
-        style: context.qioText.label.copyWith(
-          fontSize: 14,
-          fontWeight: FontWeight.w600,
-          color: context.qio.gray700,
+class _HeaderAction extends StatelessWidget {
+  const _HeaderAction({
+    super.key,
+    required this.icon,
+    required this.label,
+    required this.onPressed,
+    this.semanticLabel,
+  });
+
+  final IconData icon;
+  final String label;
+  final String? semanticLabel;
+  final VoidCallback onPressed;
+
+  @override
+  Widget build(BuildContext context) {
+    return Semantics(
+      button: true,
+      label: semanticLabel ?? label,
+      excludeSemantics: true,
+      onTap: onPressed,
+      child: TextButton.icon(
+        onPressed: onPressed,
+        icon: Icon(icon, size: 20),
+        label: Text(label),
+        style: TextButton.styleFrom(
+          minimumSize: const Size(48, 48),
+          padding: const EdgeInsets.symmetric(horizontal: 10),
+          foregroundColor: context.qio.primaryText,
         ),
+      ),
+    );
+  }
+}
+
+class _EmptyQueues extends StatelessWidget {
+  const _EmptyQueues({required this.onJoinOperator});
+
+  final VoidCallback onJoinOperator;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final p = context.qio;
+    return Padding(
+      padding: const EdgeInsets.only(top: 8),
+      child: Container(
+        padding: const EdgeInsets.fromLTRB(24, 28, 24, 20),
+        decoration: BoxDecoration(
+          color: p.cell,
+          borderRadius: BorderRadius.circular(14),
+          border: Border.all(color: p.line),
+        ),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            ExcludeSemantics(
+              child: Text(
+                '0',
+                style: context.qioText.panelNumber.copyWith(
+                  fontSize: 72,
+                  color: p.unlit,
+                ),
+              ),
+            ),
+            const SizedBox(height: 16),
+            Text(
+              l10n.emptyQueuesTitle,
+              style: context.qioText.heading2.copyWith(color: p.textPrimary),
+            ),
+            const SizedBox(height: 6),
+            Text(
+              l10n.emptyQueuesBody,
+              style: context.qioText.body.copyWith(color: p.textSecondary),
+            ),
+            const SizedBox(height: 16),
+            TextButton.icon(
+              key: const ValueKey('empty-join-operator'),
+              onPressed: onJoinOperator,
+              icon: const Icon(Icons.badge_outlined, size: 20),
+              label: Text(l10n.joinAsOperator),
+              style: TextButton.styleFrom(
+                minimumSize: const Size(48, 48),
+                padding: const EdgeInsets.symmetric(horizontal: 8),
+                foregroundColor: p.primaryText,
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _SkeletonBlock extends StatelessWidget {
+  const _SkeletonBlock();
+
+  @override
+  Widget build(BuildContext context) {
+    final p = context.qio;
+    Widget bar(double w, double h) => Container(
+      width: w,
+      height: h,
+      decoration: BoxDecoration(
+        color: p.line,
+        borderRadius: BorderRadius.circular(4),
+      ),
+    );
+    return ExcludeSemantics(
+      child: QueueBlock(
+        children: [
+          for (var i = 0; i < 4; i++)
+            Padding(
+              padding: const EdgeInsets.fromLTRB(16, 16, 16, 16),
+              child: Row(
+                children: [
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        bar(140 - i * 12.0, 14),
+                        const SizedBox(height: 8),
+                        bar(64, 10),
+                      ],
+                    ),
+                  ),
+                  bar(28, 28),
+                ],
+              ),
+            ),
+        ],
       ),
     );
   }
@@ -850,6 +1073,7 @@ class _GroupSection extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
+    final p = context.qio;
     final animate = !MediaQuery.of(context).disableAnimations;
     final duration = animate
         ? const Duration(milliseconds: 200)
@@ -859,9 +1083,12 @@ class _GroupSection extends StatelessWidget {
     final stateText = expanded
         ? l10n.groupSectionExpanded
         : l10n.groupSectionCollapsed;
+    final block = QueueBlock(children: children);
+    final compact = isLargeText(context);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
+        const SizedBox(height: 16),
         Row(
           children: [
             Expanded(
@@ -878,58 +1105,78 @@ class _GroupSection extends StatelessWidget {
                 excludeSemantics: true,
                 onTap: onToggle,
                 child: InkWell(
-                  borderRadius: BorderRadius.circular(8),
+                  borderRadius: BorderRadius.circular(10),
                   onTap: onToggle,
                   child: ConstrainedBox(
-                    constraints: const BoxConstraints(minHeight: 48),
+                    constraints: const BoxConstraints(minHeight: 52),
                     child: Padding(
-                      padding: const EdgeInsets.symmetric(vertical: 4),
+                      padding: const EdgeInsetsDirectional.fromSTEB(4, 6, 4, 6),
                       child: Row(
                         children: [
+                          AnimatedRotation(
+                            turns: expanded ? 0 : -0.25,
+                            duration: duration,
+                            child: Icon(
+                              Icons.expand_more,
+                              color: p.textSecondary,
+                            ),
+                          ),
+                          const SizedBox(width: 6),
                           if (color != null) ...[
                             Container(
                               key: const ValueKey('group-color-bar'),
-                              width: 4,
-                              height: 36,
+                              width: 10,
+                              height: 10,
                               decoration: BoxDecoration(
-                                color: ensureContrast(
-                                  color!,
-                                  context.qio.gray100,
-                                ),
-                                borderRadius: BorderRadius.circular(2),
+                                color: ensureContrast(color!, p.ground),
+                                borderRadius: BorderRadius.circular(3),
                               ),
                             ),
-                            const SizedBox(width: 10),
+                            const SizedBox(width: 8),
                           ],
+                          if (color == null) const SizedBox(width: 18),
                           Expanded(
                             child: Column(
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
                                 Text(
                                   title,
+                                  maxLines: 2,
+                                  overflow: TextOverflow.ellipsis,
                                   style: context.qioText.heading3.copyWith(
-                                    fontWeight: FontWeight.w600,
-                                    color: context.qio.textPrimary,
+                                    color: p.textPrimary,
+                                    height: 1.25,
                                   ),
                                 ),
                                 Text(
-                                  '$queuesText · $waitingText',
+                                  compact
+                                      ? '$queuesText · $waitingText'
+                                      : queuesText,
                                   style: context.qioText.caption.copyWith(
-                                    fontSize: 12,
-                                    color: context.qio.gray700,
+                                    color: p.textSecondary,
                                   ),
                                 ),
                               ],
                             ),
                           ),
-                          AnimatedRotation(
-                            turns: expanded ? 0 : -0.25,
-                            duration: duration,
-                            child: Icon(
-                              Icons.expand_more,
-                              color: context.qio.gray700,
+                          if (!compact) ...[
+                            const SizedBox(width: 8),
+                            Column(
+                              crossAxisAlignment: CrossAxisAlignment.end,
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                PanelCount(count: waiting, small: true),
+                                Text(
+                                  l10n.waitingLabel,
+                                  style: context.qioText.caption.copyWith(
+                                    fontSize: 11,
+                                    color: p.textSecondary,
+                                    height: 1.1,
+                                  ),
+                                ),
+                              ],
                             ),
-                          ),
+                          ],
                         ],
                       ),
                     ),
@@ -937,60 +1184,37 @@ class _GroupSection extends StatelessWidget {
                 ),
               ),
             ),
-            ?batchMenu,
+            batchMenu ?? const SizedBox(width: 48),
           ],
         ),
         const SizedBox(height: 8),
         if (animate)
           AnimatedSize(
             duration: duration,
+            curve: Curves.easeOutCubic,
             alignment: Alignment.topCenter,
-            child: expanded
-                ? Column(
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    children: children,
-                  )
-                : const SizedBox(width: double.infinity),
+            child: expanded ? block : const SizedBox(width: double.infinity),
           )
         else if (expanded)
-          Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: children,
-          ),
+          block,
       ],
     );
   }
 }
 
-class _QueueCard extends StatefulWidget {
-  const _QueueCard({
-    super.key,
-    required this.queue,
-    required this.isOwner,
-    required this.waiting,
-    required this.queues,
-    this.groupName,
-    this.selecting = false,
-    this.selected = false,
-    this.onToggleSelect,
-    this.onLongPress,
-  });
+enum _RowAction { toggleStatus, qr }
+
+class _QueueMenu extends StatefulWidget {
+  const _QueueMenu({required this.queue, required this.queues});
 
   final Queue queue;
-  final bool isOwner;
-  final int waiting;
   final QueueService queues;
-  final String? groupName;
-  final bool selecting;
-  final bool selected;
-  final VoidCallback? onToggleSelect;
-  final VoidCallback? onLongPress;
 
   @override
-  State<_QueueCard> createState() => _QueueCardState();
+  State<_QueueMenu> createState() => _QueueMenuState();
 }
 
-class _QueueCardState extends State<_QueueCard> {
+class _QueueMenuState extends State<_QueueMenu> {
   bool _busy = false;
 
   Future<void> _toggleStatus() async {
@@ -1052,266 +1276,67 @@ class _QueueCardState extends State<_QueueCard> {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final q = widget.queue;
-    final isOwner = widget.isOwner;
-    final selecting = isOwner && widget.selecting;
-    return QioCard(
-      padding: EdgeInsets.zero,
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          MergeSemantics(
-            child: InkWell(
-              borderRadius: BorderRadius.circular(12),
-              onLongPress: isOwner ? widget.onLongPress : null,
-              onTap: selecting
-                  ? widget.onToggleSelect
-                  : () => Navigator.of(context).push(
-                      MaterialPageRoute(
-                        builder: (_) => QueuePanelScreen(
-                          queueId: q.id,
-                          queueName: q.name,
-                          isOwner: isOwner,
-                        ),
-                      ),
-                    ),
-              child: Padding(
-                padding: EdgeInsets.fromLTRB(20, 20, 20, isOwner ? 8 : 20),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Row(
-                      children: [
-                        if (selecting)
-                          Semantics(
-                            label: l10n.queueSelectLabel(q.name),
-                            checked: widget.selected,
-                            excludeSemantics: true,
-                            child: SizedBox(
-                              width: 48,
-                              height: 48,
-                              child: Checkbox(
-                                value: widget.selected,
-                                onChanged: (_) => widget.onToggleSelect?.call(),
-                              ),
-                            ),
-                          ),
-                        Expanded(
-                          child: Text(
-                            q.name,
-                            style: context.qioText.heading3.copyWith(
-                              fontWeight: FontWeight.w600,
-                              color: context.qio.textPrimary,
-                            ),
-                          ),
-                        ),
-                        QioBadge(
-                          label: q.status.label(l10n),
-                          status: switch (q.status) {
-                            QueueStatus.open => QioBadgeStatus.open,
-                            QueueStatus.paused => QioBadgeStatus.paused,
-                            QueueStatus.closed => QioBadgeStatus.closed,
-                          },
-                        ),
-                      ],
-                    ),
-                    if (widget.groupName != null) ...[
-                      const SizedBox(height: 8),
-                      Align(
-                        alignment: AlignmentDirectional.centerStart,
-                        child: GroupChip(name: widget.groupName!),
-                      ),
-                    ],
-                    const SizedBox(height: 12),
-                    Text(
-                      l10n.waitingCount(widget.waiting),
-                      style: context.qioText.body.copyWith(
-                        fontSize: 14,
-                        color: context.qio.gray700,
-                      ),
-                    ),
-                    if (isOwner &&
-                        waitGoalAtRisk(
-                          estimatedWaitMin(
-                            widget.waiting,
-                            manual: q.avgServiceMin,
-                          ),
-                          q.goals,
-                        )) ...[
-                      const SizedBox(height: 4),
-                      Row(
-                        key: ValueKey('goal-risk-badge-${q.id}'),
-                        children: [
-                          ExcludeSemantics(
-                            child: Icon(
-                              Icons.warning_amber_rounded,
-                              size: 16,
-                              color: context.qio.statusPausedText,
-                            ),
-                          ),
-                          const SizedBox(width: 4),
-                          Flexible(
-                            child: Text(
-                              l10n.goalRiskTitle,
-                              style: context.qioText.caption.copyWith(
-                                color: context.qio.statusPausedText,
-                              ),
-                            ),
-                          ),
-                        ],
-                      ),
-                    ],
-                    const SizedBox(height: 4),
-                    Text(
-                      isOwner
-                          ? l10n.createdOn(q.createdAt)
-                          : l10n.youAreOperator,
-                      style: context.qioText.caption.copyWith(
-                        fontSize: 12,
-                        color: context.qio.gray400,
-                      ),
-                    ),
-                  ],
-                ),
-              ),
+    final open = q.status == QueueStatus.open;
+    return PopupMenuButton<_RowAction>(
+      key: ValueKey('queue-menu-${q.id}'),
+      tooltip: l10n.queueActionsLabel(q.name),
+      enabled: !_busy,
+      icon: _busy
+          ? const SizedBox(
+              width: 18,
+              height: 18,
+              child: CircularProgressIndicator(strokeWidth: 2),
+            )
+          : Icon(Icons.more_vert, color: context.qio.textSecondary),
+      onSelected: (a) => switch (a) {
+        _RowAction.toggleStatus => _toggleStatus(),
+        _RowAction.qr => _openQr(),
+      },
+      itemBuilder: (_) => [
+        PopupMenuItem(
+          value: _RowAction.toggleStatus,
+          child: ListTile(
+            contentPadding: EdgeInsets.zero,
+            leading: Icon(
+              open ? Icons.pause_circle_outline : Icons.play_circle_outline,
             ),
-          ),
-          if (isOwner && !selecting)
-            Padding(
-              padding: const EdgeInsets.fromLTRB(12, 0, 12, 8),
-              child: Wrap(
-                spacing: 8,
-                children: [
-                  _QuickAction(
-                    icon: q.status == QueueStatus.open
-                        ? Icons.pause_circle_outline
-                        : Icons.play_circle_outline,
-                    label: q.status == QueueStatus.open
-                        ? l10n.pause
-                        : l10n.reopen,
-                    semanticLabel: q.status == QueueStatus.open
-                        ? l10n.quickPauseLabel(q.name)
-                        : l10n.quickReopenLabel(q.name),
-                    onPressed: _busy ? null : _toggleStatus,
-                  ),
-                  _QuickAction(
-                    icon: Icons.qr_code_2,
-                    label: l10n.quickQr,
-                    semanticLabel: l10n.quickQrLabel(q.name),
-                    onPressed: _openQr,
-                  ),
-                ],
-              ),
-            ),
-        ],
-      ),
-    );
-  }
-}
-
-class _SelectionBar extends StatelessWidget {
-  const _SelectionBar({
-    required this.count,
-    required this.busy,
-    required this.onMove,
-  });
-
-  final int count;
-  final bool busy;
-  final VoidCallback onMove;
-
-  @override
-  Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context);
-    return Material(
-      color: context.qio.surface,
-      elevation: 8,
-      child: SafeArea(
-        child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-          child: Row(
-            children: [
-              Expanded(
-                child: Text(
-                  l10n.selectionCount(count),
-                  style: context.qioText.body.copyWith(
-                    color: context.qio.textPrimary,
-                  ),
-                ),
-              ),
-              const SizedBox(width: 12),
-              FilledButton.icon(
-                key: const ValueKey('selection-move'),
-                style: FilledButton.styleFrom(minimumSize: const Size(48, 48)),
-                onPressed: count == 0 || busy ? null : onMove,
-                icon: busy
-                    ? const SizedBox(
-                        width: 18,
-                        height: 18,
-                        child: CircularProgressIndicator(strokeWidth: 2),
-                      )
-                    : const Icon(Icons.drive_file_move_outline),
-                label: Text(l10n.moveToGroup),
-              ),
-            ],
+            title: Text(open ? l10n.pause : l10n.reopen),
           ),
         ),
-      ),
-    );
-  }
-}
-
-class _QuickAction extends StatelessWidget {
-  const _QuickAction({
-    required this.icon,
-    required this.label,
-    required this.semanticLabel,
-    required this.onPressed,
-  });
-
-  final IconData icon;
-  final String label;
-  final String semanticLabel;
-  final VoidCallback? onPressed;
-
-  @override
-  Widget build(BuildContext context) {
-    return Semantics(
-      button: true,
-      enabled: onPressed != null,
-      label: semanticLabel,
-      excludeSemantics: true,
-      onTap: onPressed,
-      child: TextButton.icon(
-        onPressed: onPressed,
-        icon: Icon(icon, size: 20),
-        label: Text(label),
-        style: TextButton.styleFrom(
-          minimumSize: const Size(48, 48),
-          tapTargetSize: MaterialTapTargetSize.padded,
-          foregroundColor: context.qio.primaryText,
+        PopupMenuItem(
+          value: _RowAction.qr,
+          child: ListTile(
+            contentPadding: EdgeInsets.zero,
+            leading: const Icon(Icons.qr_code_2),
+            title: Text(l10n.quickQr),
+          ),
         ),
-      ),
+      ],
     );
   }
 }
 
-class _OperatorQueueCard extends StatefulWidget {
-  const _OperatorQueueCard({
+class _OperatorRow extends StatefulWidget {
+  const _OperatorRow({
     super.key,
     required this.operator,
     required this.waiting,
+    required this.scaleMax,
     required this.queues,
+    required this.onOpen,
   });
 
   final QueueOperator operator;
   final int waiting;
+  final int scaleMax;
   final QueueService queues;
+  final ValueChanged<Queue> onOpen;
 
   @override
-  State<_OperatorQueueCard> createState() => _OperatorQueueCardState();
+  State<_OperatorRow> createState() => _OperatorRowState();
 }
 
-class _OperatorQueueCardState extends State<_OperatorQueueCard> {
+class _OperatorRowState extends State<_OperatorRow> {
   late final Stream<Queue> _queueStream = widget.queues.watchQueue(
     widget.operator.queueId,
   );
@@ -1323,29 +1348,35 @@ class _OperatorQueueCardState extends State<_OperatorQueueCard> {
       builder: (context, snap) {
         final queue = snap.data;
         if (queue == null) {
-          return QioCard(
-            padding: const EdgeInsets.all(20),
-            child: Text(
-              widget.operator.queueName,
-              style: context.qioText.heading3.copyWith(
-                color: context.qio.gray400,
+          return ConstrainedBox(
+            constraints: const BoxConstraints(minHeight: 68),
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 16),
+              child: Align(
+                alignment: AlignmentDirectional.centerStart,
+                child: Text(
+                  widget.operator.queueName,
+                  style: context.qioText.heading3.copyWith(
+                    color: context.qio.textSecondary,
+                  ),
+                ),
               ),
             ),
           );
         }
-        return _QueueCard(
+        return QueueRow(
           queue: queue,
-          isOwner: false,
           waiting: widget.waiting,
-          queues: widget.queues,
+          scaleMax: widget.scaleMax,
+          onTap: () => widget.onOpen(queue),
         );
       },
     );
   }
 }
 
-class _RequestCard extends StatelessWidget {
-  const _RequestCard({required this.request, required this.operators});
+class _RequestRow extends StatelessWidget {
+  const _RequestRow({required this.request, required this.operators});
 
   final OperatorRequest request;
   final OperatorService operators;
@@ -1353,9 +1384,9 @@ class _RequestCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
+    final p = context.qio;
     final pending = request.status == OperatorRequestStatus.pending;
-    return QioCard(
-      padding: const EdgeInsets.all(20),
+    return InkWell(
       onTap: () => Navigator.of(context).push(
         MaterialPageRoute(
           builder: (_) => OperatorPendingScreen(
@@ -1364,38 +1395,54 @@ class _RequestCard extends StatelessWidget {
           ),
         ),
       ),
-      child: Row(
-        children: [
-          Icon(
-            pending ? Icons.hourglass_top : Icons.block,
-            color: pending ? QioColors.warning : QioColors.error,
-          ),
-          const SizedBox(width: 12),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  request.queueName,
-                  style: context.qioText.bodyMedium.copyWith(
-                    color: context.qio.textPrimary,
-                  ),
+      child: ConstrainedBox(
+        constraints: const BoxConstraints(minHeight: 64),
+        child: Padding(
+          padding: const EdgeInsetsDirectional.fromSTEB(16, 10, 4, 10),
+          child: Row(
+            children: [
+              Icon(
+                pending ? Icons.hourglass_top : Icons.block,
+                size: 20,
+                color: pending ? p.statusPausedText : p.statusClosedText,
+              ),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      request.queueName,
+                      style: context.qioText.bodyMedium.copyWith(
+                        color: p.textPrimary,
+                      ),
+                    ),
+                    Text(
+                      switch (request.status) {
+                        OperatorRequestStatus.removed =>
+                          l10n.requestRemovedStatus,
+                        OperatorRequestStatus.rejected =>
+                          l10n.requestRejectedStatus,
+                        _ => l10n.awaitingApproval,
+                      },
+                      style: context.qioText.caption.copyWith(
+                        color: p.textSecondary,
+                      ),
+                    ),
+                  ],
                 ),
-                Text(switch (request.status) {
-                  OperatorRequestStatus.removed => l10n.requestRemovedStatus,
-                  OperatorRequestStatus.rejected => l10n.requestRejectedStatus,
-                  _ => l10n.awaitingApproval,
-                }, style: context.qioText.caption.copyWith(fontSize: 12)),
-              ],
-            ),
+              ),
+              if (pending)
+                const SizedBox(width: 12)
+              else
+                IconButton(
+                  tooltip: l10n.dismiss,
+                  icon: Icon(Icons.close, color: p.textSecondary),
+                  onPressed: () => operators.cancelMyRequest(request.queueId),
+                ),
+            ],
           ),
-          if (!pending)
-            IconButton(
-              tooltip: l10n.dismiss,
-              icon: Icon(Icons.close, color: context.qio.gray400),
-              onPressed: () => operators.cancelMyRequest(request.queueId),
-            ),
-        ],
+        ),
       ),
     );
   }
