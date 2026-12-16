@@ -34,6 +34,15 @@ jobs:
           name: flutter-lcov
           path: app/coverage/lcov.info
           retention-days: 7
+      - name: Build do app do dono (Flutter web)
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        run: flutter build web --release --pwa-strategy=none
+      - if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        uses: actions/upload-artifact@v4
+        with:
+          name: app-web
+          path: app/build/web
+          retention-days: 1
       - if: failure()
         uses: actions/upload-artifact@v4
         with:
@@ -154,25 +163,41 @@ jobs:
       - run: npm install -g firebase-tools@15.33.0
       - run: npm test
 
-  deploy-hosting:
+  deploy-web:
+    name: Deploy dos sites (qio + qio-app)
     needs: [flutter, web, functions, rules]
     if: github.event_name == 'push' && github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
-    env:
-      FIREBASE_TOKEN: ${{ secrets.FIREBASE_TOKEN }}
+    concurrency:
+      group: deploy-web
+      cancel-in-progress: false
+    permissions:
+      contents: read
+      id-token: write
     steps:
       - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
-        with:
-          node-version: 22
       - uses: actions/download-artifact@v4
         with:
           name: web-dist
           path: web/dist
-      - run: npm install -g firebase-tools@15.33.0
-      - name: Skip notice
-        if: env.FIREBASE_TOKEN == ''
-        run: echo "::warning::FIREBASE_TOKEN não configurado; hosting não foi publicado."
+      - uses: actions/download-artifact@v4
+        with:
+          name: app-web
+          path: app/build/web
+      - uses: ./.github/actions/firebase-setup
+        with:
+          workload-identity-provider: ${{ vars.GCP_WORKLOAD_IDENTITY_PROVIDER }}
+          service-account: ${{ vars.GCP_SERVICE_ACCOUNT }}
+          credentials-json: ${{ secrets.GCP_SA_KEY }}
+          firebase-token: ${{ secrets.FIREBASE_TOKEN }}
       - name: Deploy hosting
-        if: env.FIREBASE_TOKEN != ''
-        run: firebase deploy --only hosting:qio --project qio-app
+        run: firebase deploy --only hosting:qio,hosting:qio-app --project qio-app --non-interactive
+      - name: Resumo
+        run: |
+          {
+            echo "### Sites publicados"
+            echo
+            echo "- https://qio.web.app (cliente)"
+            echo "- https://qio-app.web.app (app do dono)"
+            echo "- Commit: \`$GITHUB_SHA\`"
+          } >> "$GITHUB_STEP_SUMMARY"

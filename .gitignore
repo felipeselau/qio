@@ -50,3 +50,8 @@ backups/
 # Universo demo (emulator)
 .demo-data/
 .firebase.demo.generated.json
+
+# Claude Code (local)
+.claude/launch.json
+.claude/settings.local.json
+.claude/worktrees/
