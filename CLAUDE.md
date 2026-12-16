@@ -73,8 +73,7 @@ callable `addManualEntry` falhava com `functions/internal` no CI (teste "teto ab
   analyze do app, lint + test do web e test das functions, só dos módulos alterados.
 - `claude-review.yml`: review por IA em todo PR (comentários, não bloqueia); precisa do secret
   `CLAUDE_CODE_OAUTH_TOKEN` (ou `ANTHROPIC_API_KEY`), senão só deixa um aviso.
-- Fluxo de trabalho: branch → commits → `/code-review` local → PR (template com checklist de
-  deploy) → `gh pr merge --auto --squash` (entra quando o CI passa) → `/deploy`/`/apk` se o PR pedir.
+- Fluxo de trabalho: ver "Agent skills" no fim deste arquivo.
 - Dependabot semanal (npm, pub; actions mensal) em PRs agrupados; secret scanning com push
   protection e CodeQL ligados no repo.
 
@@ -1301,8 +1300,38 @@ operador segue restrita a `served`/`no_show`. O app conta `left` como
   Testes: `functions/test/demo-*.test.js` (`npm test` em `functions/`). Pub/Sub não sobe, então
   as funções agendadas não rodam no demo.
 
-## Tooling (adaptado do OpenCode)
+## Agent skills
 
-O framework de agentes (product → builder → reviewer → advisor) e as regras de
-shell/estilo são globais em `~/.claude/`. Slash commands: `/architect`,
-`/implement`, `/review`, `/advise`. MCP Firebase via `@firebase-agent`.
+Fluxo principal: skills do Matt Pocock (plugin `mattpocock-skills`, atualiza sozinho). Os agentes
+globais product/builder/reviewer/advisor e o GSD **não** são usados neste repo.
+
+### Issue tracker
+
+GitHub Issues de `felipeselau/qio` via `gh`. See `docs/agents/issue-tracker.md`.
+
+### Triage labels
+
+Os cinco papéis canônicos com o nome padrão (`needs-triage`, `needs-info`, `ready-for-agent`,
+`ready-for-human`, `wontfix`). See `docs/agents/triage-labels.md`.
+
+### Domain docs
+
+Single-context: `GLOSSARY.md` e `docs/adr/` na raiz, criados sob demanda pelo `/domain-modeling`.
+See `docs/agents/domain.md`.
+
+### Fluxo de uma mudança
+
+1. **Alinhar:** `/grill-with-docs` (pergunta até fechar o desenho; atualiza `GLOSSARY.md` e ADRs).
+2. **Especificar:** `/to-spec` publica a spec como issue; `/to-tickets` quebra em issues
+   (tracer bullets, com bloqueios).
+3. **Implementar:** `/implement <issue>` (uma issue) ou `/implement-spec <spec>` (spec inteira, em
+   paralelo). Usa `/tdd` nas costuras e fecha com o `code-review` do plugin. Bug difícil:
+   `diagnosing-bugs`.
+4. **Entregar:** branch → PR (corpo no formato do skill `pr`, mais o checklist de deploy do
+   template) → `gh pr merge --auto --squash` → `/deploy`/`/apk` se o PR pedir.
+5. **Manter:** `/improve-codebase-architecture` a cada poucos dias; `/retro` depois de uma sessão
+   que travou; `/triage` quando entrar issue de fora; `/wayfinder` para trabalho grande demais para
+   uma sessão. Na dúvida, `/ask-matt`.
+
+Comandos do projeto: `/deploy <alvo> [dry]` e `/apk [test|pre]` (`.claude/commands/`).
+MCP Firebase via `@firebase-agent`. Regras de shell/estilo são globais em `~/.claude/`.
