@@ -1,0 +1,104 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-16T00:00:00Z",
+  "title": "Design System: Qio",
+  "extensions": {
+    "colorMeta": {
+      "qio-blue": { "role": "primary", "displayName": "Azul Qio", "canonical": "#2563EB", "tonalRamp": ["#172554", "#1E3A8A", "#1D4ED8", "#2563EB", "#3B82F6", "#60A5FA", "#BFDBFE", "#EFF6FF"] },
+      "qio-blue-deep": { "role": "primary", "displayName": "Azul Profundo", "canonical": "#1D4ED8" },
+      "qio-blue-night": { "role": "primary", "displayName": "Azul Noturno", "canonical": "#60A5FA" },
+      "turn-green": { "role": "secondary", "displayName": "Verde da Vez", "canonical": "#10B981", "tonalRamp": ["#022C22", "#064E3B", "#047857", "#059669", "#10B981", "#34D399", "#A7F3D0", "#ECFDF5"] },
+      "turn-green-strong": { "role": "secondary", "displayName": "Verde Forte", "canonical": "#047857" },
+      "amber-pause": { "role": "tertiary", "displayName": "Âmbar Pausa", "canonical": "#F59E0B", "tonalRamp": ["#451A03", "#78350F", "#92400E", "#D97706", "#F59E0B", "#FBBF24", "#FDE68A", "#FFFBEB"] },
+      "amber-pause-text": { "role": "tertiary", "displayName": "Âmbar Texto", "canonical": "#92400E" },
+      "signal-red": { "role": "tertiary", "displayName": "Vermelho Sinal", "canonical": "#EF4444", "tonalRamp": ["#450A0A", "#7F1D1D", "#B91C1C", "#DC2626", "#EF4444", "#F87171", "#FCA5A5", "#FEF2F2"] },
+      "signal-red-strong": { "role": "tertiary", "displayName": "Vermelho Forte", "canonical": "#DC2626" },
+      "signal-red-text": { "role": "tertiary", "displayName": "Vermelho Texto", "canonical": "#B91C1C" },
+      "ink": { "role": "neutral", "displayName": "Tinta", "canonical": "#111827", "tonalRamp": ["#0B1220", "#111827", "#1F2937", "#374151", "#5B6472", "#9CA3AF", "#E5E7EB", "#F9FAFB"] },
+      "slate-text": { "role": "neutral", "displayName": "Ardósia", "canonical": "#5B6472" },
+      "hint-gray": { "role": "neutral", "displayName": "Cinza Dica", "canonical": "#626B7A" },
+      "control-border": { "role": "neutral", "displayName": "Borda de Controle", "canonical": "#7B8494" },
+      "hairline": { "role": "neutral", "displayName": "Linha", "canonical": "#E5E7EB" },
+      "mist": { "role": "neutral", "displayName": "Névoa", "canonical": "#F3F4F6" },
+      "paper": { "role": "neutral", "displayName": "Papel", "canonical": "#F9FAFB" },
+      "white": { "role": "neutral", "displayName": "Branco", "canonical": "#FFFFFF" },
+      "night-bg": { "role": "neutral", "displayName": "Noite", "canonical": "#0B1220" },
+      "night-surface": { "role": "neutral", "displayName": "Noite Superfície", "canonical": "#111827" },
+      "night-card": { "role": "neutral", "displayName": "Noite Card", "canonical": "#1F2937" },
+      "night-text": { "role": "neutral", "displayName": "Texto Noturno", "canonical": "#F9FAFB" },
+      "night-muted": { "role": "neutral", "displayName": "Secundário Noturno", "canonical": "#A3ABB8" }
+    },
+    "typographyMeta": {
+      "ticket": { "displayName": "Ticket", "purpose": "Número da senha; único uso de 48/800." },
+      "display": { "displayName": "Display", "purpose": "Título de tela de destaque." },
+      "headline": { "displayName": "Headline", "purpose": "Título de página e 'É a sua vez'." },
+      "title": { "displayName": "Title", "purpose": "AppBar e títulos de seção." },
+      "subtitle": { "displayName": "Subtitle", "purpose": "Cabeçalho de card/grupo." },
+      "body": { "displayName": "Body", "purpose": "Texto corrido, campos, listas." },
+      "body-medium": { "displayName": "Body Medium", "purpose": "Ênfase em linha e botões de texto." },
+      "label": { "displayName": "Label", "purpose": "Rótulos de campo e badges." },
+      "caption": { "displayName": "Caption", "purpose": "Metadados e hints." },
+      "button": { "displayName": "Button", "purpose": "Rótulo de botão primário/secundário." }
+    },
+    "shadows": [
+      { "name": "card-ambient", "value": "0 2px 8px rgba(0,0,0,0.1)", "purpose": "Cards de conteúdo." },
+      { "name": "control-float", "value": "0 2px 8px rgba(0,0,0,0.2)", "purpose": "Controles flutuantes do topo da web (tema, idioma)." }
+    ],
+    "motion": [
+      { "name": "fade-in", "value": "220ms ease-out, translateY 6px to 0", "purpose": "Entrada de fase na web." },
+      { "name": "pop", "value": "280ms ease-out, scale 0.8 to 1", "purpose": "Destaque pontual na web." },
+      { "name": "app-transition", "value": "200-250ms", "purpose": "AnimatedSize de grupos e passos do wizard." },
+      { "name": "skeleton-pulse", "value": "1.1s ease-in-out infinite alternate", "purpose": "Carregamento." }
+    ],
+    "breakpoints": [
+      { "name": "client-column", "value": "480px" },
+      { "name": "owner-content", "value": "560px" },
+      { "name": "legal-measure", "value": "720px" }
+    ]
+  },
+  "components": [
+    { "name": "Primary Button", "kind": "button", "refersTo": "button-primary", "description": "Ação principal, largura total, para o polegar.", "html": "<button class=\"ds-btn ds-btn-primary\">Entrar na fila</button>", "css": ".ds-btn { font-family: Inter, system-ui, sans-serif; font-size: 16px; font-weight: 600; line-height: 1.2; border: none; border-radius: 10px; padding: 14px 24px; width: 100%; cursor: pointer; transition: opacity .15s; } .ds-btn-primary { background: #2563EB; color: #fff; } .ds-btn-primary:hover { background: #1D4ED8; } .ds-btn-primary:active { background: #1E3A8A; } .ds-btn-primary:focus-visible { outline: 3px solid #2563EB; outline-offset: 2px; } .ds-btn-primary:disabled { opacity: .6; cursor: not-allowed; }" },
+    { "name": "Secondary Button", "kind": "button", "refersTo": "button-secondary", "description": "Ação alternativa com contorno.", "html": "<button class=\"ds-btn2\">Ativar aviso</button>", "css": ".ds-btn2 { font-family: Inter, system-ui, sans-serif; font-size: 16px; font-weight: 600; background: #fff; color: #2563EB; border: 1px solid #D1D5DB; border-radius: 10px; padding: 14px 24px; width: 100%; cursor: pointer; } .ds-btn2:hover { background: #F9FAFB; } .ds-btn2:active { background: #F3F4F6; } .ds-btn2:focus-visible { outline: 3px solid #2563EB; outline-offset: 2px; }" },
+    { "name": "Danger Button", "kind": "button", "refersTo": "button-danger", "description": "Ação destrutiva confirmada.", "html": "<button class=\"ds-btn3\">Sair da fila</button>", "css": ".ds-btn3 { font-family: Inter, system-ui, sans-serif; font-size: 16px; font-weight: 600; background: #DC2626; color: #fff; border: none; border-radius: 10px; padding: 14px 24px; width: 100%; cursor: pointer; } .ds-btn3:hover { background: #B91C1C; } .ds-btn3:active { background: #991B1B; } .ds-btn3:focus-visible { outline: 3px solid #DC2626; outline-offset: 2px; }" },
+    { "name": "Input", "kind": "input", "refersTo": "input", "description": "Campo com rótulo acima.", "html": "<label class=\"ds-field\"><span>Seu nome</span><input placeholder=\"Como chamar você\"></label>", "css": ".ds-field { display: flex; flex-direction: column; gap: 8px; font-family: Inter, system-ui, sans-serif; } .ds-field span { font-size: 14px; font-weight: 500; color: #374151; } .ds-field input { font: inherit; font-size: 14px; color: #111827; background: #F9FAFB; border: 1px solid #E5E7EB; border-radius: 10px; padding: 14px 16px; outline: none; } .ds-field input::placeholder { color: #626B7A; } .ds-field input:hover { border-color: #7B8494; } .ds-field input:focus-visible { border: 2px solid #2563EB; padding: 13px 15px; }" },
+    { "name": "Status Badges", "kind": "chip", "refersTo": "badge-open", "description": "Estado da fila com cor e texto.", "html": "<span class=\"ds-badge ds-open\">Aberta</span> <span class=\"ds-badge ds-paused\">Pausada</span> <span class=\"ds-badge ds-closed\">Fechada</span>", "css": ".ds-badge { display: inline-flex; align-items: center; font-family: Inter, system-ui, sans-serif; font-size: 12px; font-weight: 500; line-height: 1.4; border-radius: 12px; padding: 4px 10px; } .ds-open { background: rgba(16,185,129,.2); color: #047857; } .ds-paused { background: rgba(245,158,11,.2); color: #92400E; } .ds-closed { background: rgba(239,68,68,.2); color: #B91C1C; }" },
+    { "name": "Card", "kind": "card", "refersTo": "card", "description": "Superfície de conteúdo quase plana.", "html": "<div class=\"ds-card\"><strong>Balcão</strong><p>3 pessoas esperando · ~12 min</p></div>", "css": ".ds-card { font-family: Inter, system-ui, sans-serif; background: #fff; color: #111827; border-radius: 12px; padding: 20px; box-shadow: 0 2px 8px rgba(0,0,0,.1); display: flex; flex-direction: column; gap: 8px; } .ds-card strong { font-size: 16px; font-weight: 600; } .ds-card p { margin: 0; font-size: 14px; color: #5B6472; }" },
+    { "name": "Ticket Card", "kind": "custom", "refersTo": "ticket-card", "description": "Assinatura: a senha como protagonista.", "html": "<div class=\"ds-ticket\"><span class=\"ds-ticket-logo\">P</span><p class=\"ds-ticket-label\">SUA SENHA</p><p class=\"ds-ticket-num\">#42</p><p class=\"ds-ticket-q\">Padaria Central · Balcão</p><div class=\"ds-ticket-row\"><span>Posição</span><b>3º</b></div><div class=\"ds-ticket-row\"><span>Espera estimada</span><b>~12 min</b></div></div>", "css": ".ds-ticket { font-family: Inter, system-ui, sans-serif; background: #fff; border-radius: 12px; padding: 24px; box-shadow: 0 2px 8px rgba(0,0,0,.1); text-align: center; max-width: 360px; } .ds-ticket-logo { display: flex; align-items: center; justify-content: center; width: 64px; height: 64px; margin: 0 auto 8px; border-radius: 50%; background: #2563EB; color: #fff; font-size: 28px; font-weight: 700; } .ds-ticket-label { margin: 0; font-size: 12px; font-weight: 500; letter-spacing: 1px; color: #5B6472; } .ds-ticket-num { margin: 0; font-size: 48px; font-weight: 800; line-height: 1.1; color: #2563EB; } .ds-ticket-q { margin: 0 0 16px; font-size: 14px; color: #374151; } .ds-ticket-row { display: flex; justify-content: space-between; font-size: 14px; padding: 8px 0; border-top: 1px solid #E5E7EB; } .ds-ticket-row span { color: #374151; } .ds-ticket-row b { font-weight: 600; color: #111827; }" },
+    { "name": "Called Screen", "kind": "custom", "refersTo": "called-screen", "description": "Assinatura: tela inteira 'É a sua vez'.", "html": "<div class=\"ds-called\"><svg width=\"72\" height=\"72\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M20 6 9 17l-5-5\"/></svg><h1>É a sua vez</h1><p>Padaria Central</p><p class=\"ds-called-t\">Senha #42</p><p class=\"ds-called-s\">Dirija-se ao atendimento</p></div>", "css": ".ds-called { font-family: Inter, system-ui, sans-serif; background: #047857; color: #fff; display: flex; flex-direction: column; align-items: center; gap: 16px; padding: 32px; text-align: center; min-height: 360px; justify-content: center; } .ds-called h1 { margin: 0; font-size: 24px; font-weight: 700; } .ds-called p { margin: 0; font-size: 16px; opacity: .95; } .ds-called .ds-called-t { font-size: 18px; font-weight: 600; opacity: 1; } .ds-called .ds-called-s { font-size: 14px; opacity: .9; }" },
+    { "name": "Slot Option", "kind": "custom", "refersTo": "input", "description": "Escolha de horário em fila por hora marcada.", "html": "<div class=\"ds-slots\"><button class=\"ds-slot\"><b>09:00</b><span>2 vagas</span></button><button class=\"ds-slot ds-slot-on\"><b>09:30</b><span>5 vagas</span></button><button class=\"ds-slot\" disabled><b>10:00</b><span>Lotado</span></button></div>", "css": ".ds-slots { display: grid; grid-template-columns: repeat(auto-fill, minmax(120px, 1fr)); gap: 8px; font-family: Inter, system-ui, sans-serif; } .ds-slot { display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 10px 8px; border: 1px solid #7B8494; border-radius: 8px; background: #fff; color: #111827; cursor: pointer; font: inherit; } .ds-slot b { font-size: 18px; font-weight: 700; } .ds-slot span { font-size: 12px; color: #5B6472; } .ds-slot:hover { border-color: #2563EB; } .ds-slot:focus-visible { outline: 2px solid #2563EB; outline-offset: 2px; } .ds-slot-on { border-color: #2563EB; box-shadow: 0 0 0 2px #2563EB; } .ds-slot:disabled { opacity: .55; cursor: not-allowed; }" },
+    { "name": "Notice", "kind": "custom", "refersTo": "card", "description": "Aviso de pausa/fechamento com retorno.", "html": "<div class=\"ds-notice\"><strong>Fila pausada</strong><span>Voltamos às 14:00</span></div>", "css": ".ds-notice { font-family: Inter, system-ui, sans-serif; display: flex; flex-direction: column; gap: 4px; padding: 12px 16px; border-radius: 12px; font-size: 14px; color: #111827; background: rgba(245,158,11,.16); border: 1px solid rgba(245,158,11,.5); }" }
+  ],
+  "narrative": {
+    "northStar": "O Balcão Calmo",
+    "overview": "O Qio ocupa o lugar da senha de papel e da cadeira na sala de espera. A tela tem que deixar a espera mais leve: uma informação grande por vez (a senha, a posição, \"é a sua vez\"), o resto recuado e em silêncio. Quem segura o celular está em pé num balcão ou numa fila. Pode estar atendendo alguém, com sol na tela, ou só passando os olhos entre uma conversa e outra. Por isso a calma vem da legibilidade e da hierarquia, nunca de decoração.\n\nO sistema é o mesmo nas duas superfícies: o app do dono (Flutter, `QioPalette`/`QioTextStyles`) e a página do cliente (React, `web/src/styles.css`). Azul Qio para ação e marca, verde para \"é a sua vez\", âmbar para pausa, vermelho para fechado ou erro. Superfícies brancas sobre um fundo papel quase branco no claro, e azul-noite no escuro. Cada fila pode vestir a página do cliente com a própria cor (8 opções) e logo, por cima desse esqueleto neutro.\n\nRejeitados: o visual de SaaS genérico (gradientes, hero roxo, glassmorphism decorativo), a densidade intimidante de app de banco, emoji no lugar de ícone e o painel cinza de ERP, onde tudo tem o mesmo peso.",
+    "keyCharacteristics": [
+      "Uma informação protagonista por tela; a senha (48/800) é o maior texto do produto.",
+      "Cor carrega estado (aberta/pausada/fechada/chamado), sempre acompanhada de texto.",
+      "Quase plano: superfícies tonais, sombra ambiente leve só no card.",
+      "Inter em tudo; hierarquia por tamanho e peso, sem segunda família.",
+      "Claro e escuro de primeira classe nas duas superfícies."
+    ],
+    "rules": [
+      { "name": "The Status Speaks Twice Rule", "body": "Toda cor de estado vem com texto (\"Aberta\", \"Pausada\", \"Fechada\", \"É a sua vez\"). Cor sozinha nunca carrega informação.", "section": "colors" },
+      { "name": "The One Brand Rule", "body": "Só uma cor de marca por tela: o azul Qio ou a `brandColor` da fila, nunca as duas competindo por ação.", "section": "colors" },
+      { "name": "The Quiet Surface Rule", "body": "Nada além de cards, FAB e controles flutuantes ganha sombra. Para separar mais, use tom ou linha (#E5E7EB / #374151), não uma sombra maior.", "section": "elevation" }
+    ],
+    "dos": [
+      "Do dar a cada tela do cliente um único protagonista (senha, posição ou \"É a sua vez\") e recuar o resto para 14px ou menos.",
+      "Do ler cores do tema pela paleta (`context.qio`, `var(--...)`), nunca hex solto em widget ou componente.",
+      "Do acompanhar toda cor de estado com texto e, na chamada, com vibração/som/anúncio.",
+      "Do manter o contraste AA: texto secundário em #5B6472 (claro) / #A3ABB8 (escuro), contorno de controle em #7B8494.",
+      "Do usar `ensureContrast` ou `safeBrandColor` sempre que a `brandColor` da fila tocar texto ou fundo.",
+      "Do desenhar claro e escuro juntos e testar com texto 2.0x e 320px de largura."
+    ],
+    "donts": [
+      "Don't usar gradientes, hero roxo, glassmorphism ou qualquer ornamento de SaaS genérico.",
+      "Don't usar emoji como ícone (os ✓, ℹ️ e ★ atuais da web são dívida a trocar por ícones SVG); emoji só dentro de conteúdo do usuário.",
+      "Don't empilhar letra miúda, termos legais ou muitos números na mesma tela (efeito app de banco).",
+      "Don't fazer tabelas e listas em que tudo pesa igual (efeito ERP): métricas têm um número destaque e o resto recua.",
+      "Don't adicionar sombra maior que `0 2px 8px` nem sombra em botão, input ou AppBar.",
+      "Don't introduzir uma segunda família tipográfica nem usar 48/800 fora da senha.",
+      "Don't criar cor fora desta paleta nem da lista de 8 `brandColor`."
+    ]
+  }
+}
