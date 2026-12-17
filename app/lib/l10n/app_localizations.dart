@@ -6017,6 +6017,66 @@ abstract class AppLocalizations {
   /// In pt, this message translates to:
   /// **'Toque em ⋮ e depois em \"QR code da fila\" para mostrar aos clientes. Eles entram sem instalar nada.'**
   String get tourPanelMenuBody;
+
+  /// No description provided for @lastCalledLabel.
+  ///
+  /// In pt, this message translates to:
+  /// **'Última senha chamada'**
+  String get lastCalledLabel;
+
+  /// No description provided for @nextInLine.
+  ///
+  /// In pt, this message translates to:
+  /// **'Próxima: {ticket} · {name}'**
+  String nextInLine(int ticket, String name);
+
+  /// No description provided for @waitingForHours.
+  ///
+  /// In pt, this message translates to:
+  /// **'Esperando há {hours} h {minutes}'**
+  String waitingForHours(int hours, String minutes);
+
+  /// No description provided for @waitingSince.
+  ///
+  /// In pt, this message translates to:
+  /// **'Desde {date}'**
+  String waitingSince(DateTime date);
+
+  /// No description provided for @durationMin.
+  ///
+  /// In pt, this message translates to:
+  /// **'{minutes} min'**
+  String durationMin(int minutes);
+
+  /// No description provided for @durationHourMin.
+  ///
+  /// In pt, this message translates to:
+  /// **'{hours} h {minutes}'**
+  String durationHourMin(int hours, String minutes);
+
+  /// No description provided for @waitSlotIn.
+  ///
+  /// In pt, this message translates to:
+  /// **'{time} · em {duration}'**
+  String waitSlotIn(String time, String duration);
+
+  /// No description provided for @waitSlotNow.
+  ///
+  /// In pt, this message translates to:
+  /// **'{time} · agora'**
+  String waitSlotNow(String time);
+
+  /// No description provided for @waitSlotLate.
+  ///
+  /// In pt, this message translates to:
+  /// **'{time} · atrasado {duration}'**
+  String waitSlotLate(String time, String duration);
+
+  /// No description provided for @waitEstimate.
+  ///
+  /// In pt, this message translates to:
+  /// **'~{duration} de espera'**
+  String waitEstimate(String duration);
 }
 
 class _AppLocalizationsDelegate

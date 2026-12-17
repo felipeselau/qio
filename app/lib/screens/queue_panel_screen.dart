@@ -193,51 +193,68 @@ class _QueuePanelScreenState extends State<QueuePanelScreen>
       floating: !wide,
       queues: _queues,
     );
+    final appBar = AppBar(
+      backgroundColor: context.qio.ground,
+      surfaceTintColor: Colors.transparent,
+      scrolledUnderElevation: 0,
+      leading: const QueueBackButton(),
+      titleSpacing: 0,
+      centerTitle: false,
+      toolbarHeight: 64,
+      title: QueuePanelTitle(
+        queueId: widget.queueId,
+        queueName: widget.queueName,
+        queues: _queues,
+        isOwner: widget.isOwner,
+        groups: widget.groups,
+        onStatus: _updateStatus,
+      ),
+      actions: [
+        IconButton(
+          constraints: const BoxConstraints(minWidth: 48, minHeight: 48),
+          icon: Icon(
+            Icons.person_add_alt_1_outlined,
+            color: context.qio.textPrimary,
+          ),
+          tooltip: l10n.addPerson,
+          onPressed: _actionLoading ? null : _addPerson,
+        ),
+        QueueCompactMenu(
+          queueId: widget.queueId,
+          queueName: widget.queueName,
+          isOwner: widget.isOwner,
+          menuKey: _qrKey,
+          onStatus: _updateStatus,
+          queues: _queues,
+          groups: widget.groups,
+          onQueueGone: _onQueueGone,
+          onDeleted: _onDeleted,
+        ),
+        const SizedBox(width: 4),
+      ],
+    );
     return PopScope(
       canPop: !(_actionLoading || _finishLoading),
       child: Scaffold(
         backgroundColor: context.qio.ground,
         extendBody: true,
-        appBar: AppBar(
-          backgroundColor: context.qio.ground,
-          surfaceTintColor: Colors.transparent,
-          scrolledUnderElevation: 0,
-          leading: const QueueBackButton(),
-          titleSpacing: 0,
-          centerTitle: false,
-          toolbarHeight: 64,
-          title: QueuePanelTitle(
-            queueId: widget.queueId,
-            queueName: widget.queueName,
-            queues: _queues,
-            isOwner: widget.isOwner,
-            groups: widget.groups,
-            onStatus: _updateStatus,
-          ),
-          actions: [
-            IconButton(
-              constraints: const BoxConstraints(minWidth: 48, minHeight: 48),
-              icon: Icon(
-                Icons.person_add_alt_1_outlined,
-                color: context.qio.textPrimary,
-              ),
-              tooltip: l10n.addPerson,
-              onPressed: _actionLoading ? null : _addPerson,
-            ),
-            QueueCompactMenu(
-              queueId: widget.queueId,
-              queueName: widget.queueName,
-              isOwner: widget.isOwner,
-              menuKey: _qrKey,
-              onStatus: _updateStatus,
-              queues: _queues,
-              groups: widget.groups,
-              onQueueGone: _onQueueGone,
-              onDeleted: _onDeleted,
-            ),
-            const SizedBox(width: 4),
-          ],
-        ),
+        appBar: wide
+            ? PreferredSize(
+                preferredSize: appBar.preferredSize,
+                child: ColoredBox(
+                  color: context.qio.ground,
+                  child: Align(
+                    alignment: Alignment.topCenter,
+                    child: ConstrainedBox(
+                      constraints: const BoxConstraints(
+                        maxWidth: panelMaxWidth,
+                      ),
+                      child: appBar,
+                    ),
+                  ),
+                ),
+              )
+            : appBar,
         body: QueuePanelBody(
           queueId: widget.queueId,
           isOwner: widget.isOwner,

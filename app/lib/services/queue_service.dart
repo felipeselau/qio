@@ -727,6 +727,12 @@ class QueueService {
         return v is num && v.isFinite && v > 0 ? v.toDouble() : null;
       });
 
+  Stream<int?> watchServing(String queueId) =>
+      _rtdb.ref('queues/$queueId/meta/serving').onValue.map((event) {
+        final v = event.snapshot.value;
+        return v is num && v > 0 ? v.toInt() : null;
+      });
+
   Future<QueueEntry?> callNext(String queueId) async {
     final metaRef = _rtdb.ref('queues/$queueId/meta');
     final entriesRef = _rtdb.ref('queues/$queueId/entries');

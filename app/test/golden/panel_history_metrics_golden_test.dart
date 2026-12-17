@@ -35,6 +35,25 @@ Widget panel() => QueuePanelScreen(
   showTour: false,
 );
 
+Widget idlePanel() => QueuePanelScreen(
+  queueId: 'q1',
+  queueName: 'Padaria',
+  isOwner: true,
+  queues: FakeQueueService(
+    queues: {'q1': fakeQueue('q1', name: 'Padaria')},
+    entries: {
+      'q1': [
+        fakeEntry('e2', 42, name: 'Bruno'),
+        fakeEntry('e3', 43, name: 'Carla'),
+        fakeEntry('e4', 44, name: 'Diego'),
+      ],
+    },
+  )..serving = 41,
+  operators: FakeOperatorService(),
+  groups: FakeGroupService(),
+  showTour: false,
+);
+
 Widget history() => HistoryScreen(
   queueId: 'q1',
   queueName: 'Padaria',
@@ -129,6 +148,16 @@ void main() {
       );
     });
 
+    testWidgets('panel idle 390 $tag', (tester) async {
+      await goldenApp(
+        tester,
+        idlePanel(),
+        'panel_idle_390_$tag',
+        themeMode: mode,
+        size: const Size(390, 844),
+      );
+    });
+
     testWidgets('history 390 $tag', (tester) async {
       await goldenApp(
         tester,
@@ -149,4 +178,14 @@ void main() {
       );
     });
   }
+
+  testWidgets('panel 1280 dark', (tester) async {
+    await goldenApp(
+      tester,
+      idlePanel(),
+      'panel_1280_dark',
+      themeMode: ThemeMode.dark,
+      size: const Size(1280, 800),
+    );
+  });
 }

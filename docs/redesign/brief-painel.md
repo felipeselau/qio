@@ -15,11 +15,15 @@ aparece no celular do cliente.
 
 ## 3. Direção (mundo "Painel de senha", já estabelecido)
 - **Bloco de chamada escuro, altura fixa, sempre presente.** Com chamado: senha acesa em Barlow SC
-  monumental, nome, "chamada há 2 min" e "Chamar de novo". Sem chamado: última senha apagada e
-  "Próxima: 43". O número troca no lugar (virada rápida), sem a lista pular; sem animação com
+  monumental, nome, "chamada há 2 min" e "Chamar de novo". Sem chamado: última senha chamada apagada ("—" se
+  nenhuma) e faixa "Próxima: 43 · Nome" ("Ninguém na fila" quando vazia, sem pílula). O número troca no lugar (virada rápida), sem a lista pular; sem animação com
   `disableAnimations`.
 - **Pílula de vidro flutuante que troca de estado.** Sem chamado: "Chamar próximo". Com chamado:
   "Atendido" (primário) + "Não compareceu". O SnackBar de desfazer (5 s) fica acima da pílula.
+- **Tempo de espera:** < 60 min "12 min", < 24 h "1 h 05", ≥ 24 h "Desde 26/11" em alerta; hora
+  marcada relativa ao horário ("18:00 · em 15 min" / "agora" / "atrasado 40 min").
+- **Tela larga (≥ 900 dp):** topo e corpo em 1100 dp centralizados, coluna esquerda de 400 (bloco +
+  botão simples), lista à direita com "Na fila · N · ~X min de espera". Tema escuro: bloco #141E31 com fio #2A3547.
 - **Consequência no sistema:** The Um Vidro Rule passa a ser "vidro só nas pílulas flutuantes
   inferiores (abas, seleção, ação do painel)".
 

@@ -1104,5 +1104,15 @@
   "entryActionsTitle": "Ticket {ticket} · {name}",
   "callPersonAction": "Call",
   "ticketSpoken": "ticket {ticket}",
-  "tourPanelMenuBody": "Tap ⋮, then \"Queue QR code\" to show it to customers. They join without installing anything."
+  "tourPanelMenuBody": "Tap ⋮, then \"Queue QR code\" to show it to customers. They join without installing anything.",
+  "lastCalledLabel": "Last ticket called",
+  "nextInLine": "Next: {ticket} · {name}",
+  "waitingForHours": "Waiting {hours} h {minutes}",
+  "waitingSince": "Since {date}",
+  "durationMin": "{minutes} min",
+  "durationHourMin": "{hours} h {minutes}",
+  "waitSlotIn": "{time} · in {duration}",
+  "waitSlotNow": "{time} · now",
+  "waitSlotLate": "{time} · {duration} late",
+  "waitEstimate": "~{duration} wait"
 }

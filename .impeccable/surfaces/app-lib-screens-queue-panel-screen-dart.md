@@ -13,8 +13,8 @@ Job: 1 toque para chamar, 1 toque para fechar; de relance: quem atendo, quantos 
 Fonte: docs/redesign/brief-painel.md (confirmado 2026-12-16). Fora: Configurações, Compartilhar,
 Histórico, Operadores, web. Intocado: lógica de chamada/desfazer/claim, i18n, ValueKeys.
 Decisões do new-work: virada do número = saída para cima + entrada por baixo, 220 ms easeOutCubic
-(zero com disableAnimations); senha acesa no bloco escuro = #60A5FA, apagada = #6B7689; bloco
-#0E1726 nos dois temas (fio #232C3A no escuro). Sistema: The Um Vidro Rule passa a cobrir a pílula
+(zero com disableAnimations); senha acesa no bloco escuro = #60A5FA, apagada = #6B7689 (última senha chamada); bloco
+#0E1726 no claro e #141E31 no escuro (fio #2A3547). Sistema: The Um Vidro Rule passa a cobrir a pílula
 de ação do painel.
 
 ## Direction contract
@@ -24,14 +24,14 @@ senha chamada é o maior objeto da tela, e uma única ação flutuante que muda 
 Recusa o padrão da categoria: cartão azul de destaque + três botões empilhados com metade
 desabilitada.
 
-OWN-WORLD: Chão de guichê #EEF1F5/#0A0E15; bloco de chamada #0E1726 de raio 14 com senha Barlow SC
+OWN-WORLD: Chão de guichê #EEF1F5/#0A0E15; bloco de chamada #0E1726 (#141E31 no escuro) de raio 14 com senha Barlow SC
 600 de 96 sp acesa em #60A5FA ou apagada em #6B7689; fila de espera em células brancas coladas com
 fio de 1 px e senha tabular de 22 sp à esquerda; lâmpada de estado no título; pílula de vidro
 inferior com ação azul cheia; sem cor da fila no painel (desvio aceito: o tique viraria barra lateral, recusada pelo craft floor).
 
-STORY: O operador abre a fila, vê "Próxima: 43" no bloco apagado e "Chamar próximo" na pílula. Toca;
-o 43 sobe aceso no bloco, a pílula vira Atendido + Não compareceu. Toca Atendido, o bloco apaga e
-mostra "Próxima: 44". Linha da lista tocada abre Chamar agora, Mover para o fim, Ligar.
+STORY: O operador abre a fila, vê a última senha apagada e "Próxima: 43 · Nome" na faixa do bloco e "Chamar próximo" na pílula. Toca;
+o 43 sobe aceso no bloco, a pílula vira Atendido + Não compareceu. Toca Atendido, o bloco apaga na senha 43 e
+mostra "Próxima: 44 · Nome". Linha da lista tocada abre Chamar agora, Mover para o fim, Ligar.
 
 FIRST VIEWPORT: Topo 56 dp: voltar, nome + lâmpada + grupo, Adicionar pessoa, ⋮. Bloco escuro de
 altura fixa (~212 dp) a 16 dp das margens: rótulo, senha 96 sp, nome e tempo, Chamar de novo.

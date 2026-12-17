@@ -65,13 +65,18 @@ class QueueActionBar extends StatelessWidget {
           builder: (context, snap) {
             final entries = snap.data ?? const <QueueEntry>[];
             QueueEntry? current;
+            var anyWaiting = false;
             for (final e in entries) {
-              if (e.status == EntryStatus.called &&
-                  isMine(e) &&
-                  !hiddenIds.contains(e.id)) {
+              if (hiddenIds.contains(e.id)) continue;
+              if (e.status == EntryStatus.waiting) anyWaiting = true;
+              if (current == null &&
+                  e.status == EntryStatus.called &&
+                  isMine(e)) {
                 current = e;
-                break;
               }
+            }
+            if (current == null && !anyWaiting) {
+              return const SizedBox.shrink();
             }
             return _frame(context, _content(context, current));
           },
@@ -135,16 +140,7 @@ class QueueActionBar extends StatelessWidget {
         child: Padding(padding: const EdgeInsets.all(6), child: child),
       ),
     );
-    if (!floating) {
-      return DecoratedBox(
-        decoration: BoxDecoration(
-          color: context.qio.cell,
-          borderRadius: BorderRadius.circular(glassBarHeight / 2),
-          border: Border.all(color: context.qio.line),
-        ),
-        child: body,
-      );
-    }
+    if (!floating) return body;
     return GlassBarFrame(child: body);
   }
 }

@@ -3639,4 +3639,55 @@ class AppLocalizationsPt extends AppLocalizations {
   @override
   String get tourPanelMenuBody =>
       'Toque em ⋮ e depois em \"QR code da fila\" para mostrar aos clientes. Eles entram sem instalar nada.';
+
+  @override
+  String get lastCalledLabel => 'Última senha chamada';
+
+  @override
+  String nextInLine(int ticket, String name) {
+    return 'Próxima: $ticket · $name';
+  }
+
+  @override
+  String waitingForHours(int hours, String minutes) {
+    return 'Esperando há $hours h $minutes';
+  }
+
+  @override
+  String waitingSince(DateTime date) {
+    final intl.DateFormat dateDateFormat = intl.DateFormat.Md(localeName);
+    final String dateString = dateDateFormat.format(date);
+
+    return 'Desde $dateString';
+  }
+
+  @override
+  String durationMin(int minutes) {
+    return '$minutes min';
+  }
+
+  @override
+  String durationHourMin(int hours, String minutes) {
+    return '$hours h $minutes';
+  }
+
+  @override
+  String waitSlotIn(String time, String duration) {
+    return '$time · em $duration';
+  }
+
+  @override
+  String waitSlotNow(String time) {
+    return '$time · agora';
+  }
+
+  @override
+  String waitSlotLate(String time, String duration) {
+    return '$time · atrasado $duration';
+  }
+
+  @override
+  String waitEstimate(String duration) {
+    return '~$duration de espera';
+  }
 }

@@ -7,7 +7,6 @@ import '../../models/queue.dart';
 import '../../models/queue_entry.dart';
 import '../../services/phone_call.dart';
 import '../../theme/qio_colors.dart';
-import '../../theme/qio_palette.dart';
 import '../../theme/qio_text_styles.dart';
 import '../../models/queue_slot.dart';
 import 'phone_call_button.dart';
@@ -22,6 +21,7 @@ class CallBoard extends StatelessWidget {
     required this.isOwner,
     this.current,
     this.next,
+    this.serving,
     this.onRecall,
     this.footer,
     this.launcher,
@@ -31,6 +31,7 @@ class CallBoard extends StatelessWidget {
   final bool isOwner;
   final QueueEntry? current;
   final QueueEntry? next;
+  final int? serving;
   final VoidCallback? onRecall;
   final Widget? footer;
   final UrlLauncher? launcher;
@@ -41,43 +42,49 @@ class CallBoard extends StatelessWidget {
     final dark = Theme.of(context).brightness == Brightness.dark;
     final closed = status == QueueStatus.closed;
     final called = closed ? null : current;
-    final shown = closed ? null : (called ?? next);
     final lit = called != null;
+    final idle = !closed && !lit;
     final now = DateTime.now();
+    final lastCalled = serving != null && serving! > 0 ? '$serving' : '—';
 
     final label = closed
         ? ''
         : lit
         ? l10n.callingNow
-        : l10n.nextTicketLabel;
+        : l10n.lastCalledLabel;
 
     final String headline;
     final String meta;
     if (closed) {
       headline = l10n.queueClosedTitle;
       meta = isOwner ? l10n.closedOwnerHint : l10n.closedOperatorHint;
-    } else if (shown == null) {
-      headline = l10n.nobodyInQueue;
-      meta = l10n.nobodyInQueueHint;
-    } else {
-      headline = shown.name;
-      final since = lit ? (shown.calledAt ?? now) : shown.joinedAt;
-      final minutes = now.difference(since).inMinutes.clamp(0, 99999);
+    } else if (called != null) {
+      headline = called.name;
+      final minutes = now
+          .difference(called.calledAt ?? now)
+          .inMinutes
+          .clamp(0, 99999);
       meta = [
-        lit ? l10n.calledAgo(minutes) : l10n.waitingFor(minutes),
-        if (shown.slotStart != null)
+        l10n.calledAgo(minutes),
+        if (called.slotStart != null)
           l10n.waitTileSlot(
-            formatSlotStart(shown.slotStart!.millisecondsSinceEpoch),
+            formatSlotStart(called.slotStart!.millisecondsSinceEpoch),
           ),
-        if (shown.manual) l10n.manualBadge,
+        if (called.manual) l10n.manualBadge,
       ].join(' · ');
+    } else {
+      headline = next == null
+          ? l10n.nobodyInQueue
+          : l10n.nextInLine(next!.ticket, next!.name);
+      meta = '';
     }
 
     final spoken = [
       label,
-      if (shown != null) l10n.ticketSpoken(shown.ticket),
+      if (called != null) l10n.ticketSpoken(called.ticket),
+      if (idle && lastCalled != '—') l10n.ticketSpoken(serving!),
       headline,
-      meta,
+      if (meta.isNotEmpty) meta,
     ].join(', ');
 
     final hasPhone = called != null && phoneToTelUri(called.phone) != null;
@@ -86,9 +93,9 @@ class CallBoard extends StatelessWidget {
       key: const ValueKey('call-board'),
       padding: const EdgeInsets.fromLTRB(20, 18, 12, 12),
       decoration: BoxDecoration(
-        color: QioColors.board,
+        color: dark ? QioColors.boardOnDark : QioColors.board,
         borderRadius: BorderRadius.circular(14),
-        border: dark ? Border.all(color: context.qio.line) : null,
+        border: dark ? Border.all(color: QioColors.boardEdge) : null,
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -126,34 +133,37 @@ class CallBoard extends StatelessWidget {
                           ),
                       ],
                     ),
-                    if (shown == null)
+                    if (closed)
                       const SizedBox(height: 20)
                     else
-                      _BoardNumber(text: '${shown.ticket}', lit: lit),
-                    const SizedBox(height: 6),
-                    Text(
-                      headline,
-                      maxLines: 2,
-                      overflow: TextOverflow.ellipsis,
-                      style: context.qioText.heading3.copyWith(
-                        fontSize: 18,
-                        fontWeight: FontWeight.w600,
-                        color: lit
-                            ? QioColors.boardText
-                            : QioColors.boardText.withValues(alpha: 0.86),
+                      _BoardNumber(
+                        text: called == null ? lastCalled : '${called.ticket}',
+                        lit: lit,
                       ),
-                    ),
-                    const SizedBox(height: 2),
-                    Text(
-                      meta,
-                      maxLines: 2,
-                      overflow: TextOverflow.ellipsis,
-                      style: context.qioText.body.copyWith(
-                        fontSize: 13,
-                        height: 1.35,
-                        color: QioColors.boardMuted,
+                    if (!idle) ...[
+                      const SizedBox(height: 6),
+                      Text(
+                        headline,
+                        maxLines: 2,
+                        overflow: TextOverflow.ellipsis,
+                        style: context.qioText.heading3.copyWith(
+                          fontSize: 18,
+                          fontWeight: FontWeight.w600,
+                          color: QioColors.boardText,
+                        ),
                       ),
-                    ),
+                      const SizedBox(height: 2),
+                      Text(
+                        meta,
+                        maxLines: 2,
+                        overflow: TextOverflow.ellipsis,
+                        style: context.qioText.body.copyWith(
+                          fontSize: 13,
+                          height: 1.35,
+                          color: QioColors.boardMuted,
+                        ),
+                      ),
+                    ],
                   ],
                 ),
               ),
@@ -161,8 +171,28 @@ class CallBoard extends StatelessWidget {
           ),
           const SizedBox(height: 8),
           ConstrainedBox(
-            constraints: BoxConstraints(minHeight: shown == null ? 8 : 48),
-            child: called == null
+            constraints: BoxConstraints(minHeight: closed ? 8 : 48),
+            child: idle
+                ? Align(
+                    alignment: AlignmentDirectional.centerStart,
+                    child: ExcludeSemantics(
+                      child: Padding(
+                        padding: const EdgeInsets.only(right: 8),
+                        child: Text(
+                          headline,
+                          key: const ValueKey('board-next'),
+                          maxLines: 2,
+                          overflow: TextOverflow.ellipsis,
+                          style: context.qioText.bodyMedium.copyWith(
+                            fontSize: 15,
+                            fontWeight: FontWeight.w600,
+                            color: QioColors.boardText,
+                          ),
+                        ),
+                      ),
+                    ),
+                  )
+                : called == null
                 ? (footer ?? const SizedBox.shrink())
                 : Wrap(
                     alignment: WrapAlignment.spaceBetween,
@@ -194,7 +224,7 @@ class CallBoard extends StatelessWidget {
                     ],
                   ),
           ),
-          if (called != null) ?footer,
+          if (called != null || idle) ?footer,
         ],
       ),
     );

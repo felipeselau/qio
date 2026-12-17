@@ -4,9 +4,11 @@ import '../../l10n/app_localizations.dart';
 import '../../models/queue_entry.dart';
 import '../../models/queue_slot.dart';
 import '../../services/phone_call.dart';
+import '../../services/wait_format.dart';
 import '../../theme/qio_palette.dart';
 import '../../theme/qio_text_styles.dart';
 import 'phone_call_button.dart';
+import 'wait_text.dart';
 
 class EntryAction {
   const EntryAction({
@@ -59,7 +61,7 @@ class SectionHeader extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.baseline,
           textBaseline: TextBaseline.alphabetic,
           children: [
-            Expanded(
+            Flexible(
               child: Row(
                 crossAxisAlignment: CrossAxisAlignment.baseline,
                 textBaseline: TextBaseline.alphabetic,
@@ -89,11 +91,18 @@ class SectionHeader extends StatelessWidget {
                 ],
               ),
             ),
-            if (trailing != null)
-              Text(
-                trailing!,
-                style: context.qioText.label.copyWith(color: p.textSecondary),
+            if (trailing != null) ...[
+              const SizedBox(width: 8),
+              Flexible(
+                child: Text(
+                  trailing!,
+                  maxLines: 2,
+                  textAlign: TextAlign.end,
+                  overflow: TextOverflow.ellipsis,
+                  style: context.qioText.label.copyWith(color: p.textSecondary),
+                ),
               ),
+            ],
           ],
         ),
       ),
@@ -117,16 +126,33 @@ class WaitingTile extends StatelessWidget {
   final bool showDivider;
   final UrlLauncher? launcher;
 
+  WaitInfo? get _wait => called
+      ? null
+      : describeWait(
+          now: DateTime.now(),
+          joinedAt: entry.joinedAt,
+          slotStart: entry.slotStart,
+        );
+
   String _meta(AppLocalizations l10n) {
+    final wait = _wait;
+    if (wait != null) {
+      return [
+        waitText(l10n, wait, slotStart: entry.slotStart),
+        if (entry.manual) l10n.manualBadge,
+      ].join(' · ');
+    }
     final now = DateTime.now();
-    final since = called ? (entry.calledAt ?? now) : entry.joinedAt;
-    final minutes = now.difference(since).inMinutes.clamp(0, 99999);
+    final minutes = now
+        .difference(entry.calledAt ?? now)
+        .inMinutes
+        .clamp(0, 99999);
     return [
       if (entry.slotStart != null)
         l10n.waitTileSlot(
           formatSlotStart(entry.slotStart!.millisecondsSinceEpoch),
         ),
-      called ? l10n.calledAgo(minutes) : l10n.waitingFor(minutes),
+      l10n.calledAgo(minutes),
       if (entry.manual) l10n.manualBadge,
     ].join(' · ');
   }
@@ -198,7 +224,9 @@ class WaitingTile extends StatelessWidget {
                           maxLines: 2,
                           overflow: TextOverflow.ellipsis,
                           style: context.qioText.label.copyWith(
-                            color: p.textSecondary,
+                            color: _wait?.alert == true
+                                ? p.statusPausedText
+                                : p.textSecondary,
                           ),
                         ),
                       ],
