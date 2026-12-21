@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:qio_app/models/queue.dart';
 import 'package:qio_app/models/queue_entry.dart';
@@ -523,6 +524,43 @@ void main() {
     await pumpApp(tester, panel(queues), size: tall);
     await tick(tester);
     expect(find.textContaining('Desde '), findsOneWidget);
+  });
+
+  testWidgets('waiting block ends with its last row', (tester) async {
+    final queues = service(
+      entries: [
+        fakeEntry('e1', 1, name: 'Ana'),
+        fakeEntry('e2', 2, name: 'Bruno'),
+      ],
+    );
+    await pumpApp(tester, panel(queues), size: tall);
+    await tick(tester);
+    final block = tester.getRect(find.byType(EntryBlock).last);
+    final last = tester.getRect(find.byType(WaitingTile).last);
+    expect(block.bottom, last.bottom);
+  });
+
+  testWidgets('header estimate hugs the right edge', (tester) async {
+    final queues = service(entries: [fakeEntry('e1', 1, name: 'Ana')]);
+    await pumpApp(tester, panel(queues), size: const Size(800, 2600));
+    await tick(tester);
+    final estimate = tester.getRect(find.textContaining('de espera'));
+    final block = tester.getRect(find.byType(EntryBlock).last);
+    expect(estimate.right, closeTo(block.right - 4, 1));
+  });
+
+  testWidgets('pill labels stay whole with large text at 320', (tester) async {
+    tester.platformDispatcher.textScaleFactorTestValue = 2.0;
+    addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+    final queues = service(
+      entries: [fakeEntry('e1', 1, name: 'Ana', status: EntryStatus.called)],
+    );
+    await pumpApp(tester, panel(queues), size: const Size(320, 700));
+    await tick(tester);
+    for (final label in ['Não compareceu', 'Atendido']) {
+      final paragraph = tester.renderObject<RenderParagraph>(find.text(label));
+      expect(paragraph.didExceedMaxLines, isFalse, reason: label);
+    }
   });
 
   testWidgets('stale called entry shows the date on the board', (tester) async {

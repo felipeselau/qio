@@ -137,13 +137,18 @@ class QueueActionBar extends StatelessWidget {
       key: callNextKey,
       child: SizedBox(
         height: glassBarHeight,
-        child: Padding(padding: const EdgeInsets.all(6), child: child),
+        child: MediaQuery.withClampedTextScaling(
+          maxScaleFactor: pillMaxTextScale,
+          child: Padding(padding: const EdgeInsets.all(6), child: child),
+        ),
       ),
     );
     if (!floating) return body;
     return GlassBarFrame(child: body);
   }
 }
+
+const double pillMaxTextScale = 1.3;
 
 class _PillButton extends StatelessWidget {
   const _PillButton({
@@ -166,14 +171,16 @@ class _PillButton extends StatelessWidget {
     final p = context.qio;
     final fg = quiet ? p.textPrimary : QioColors.textOnPrimary;
     final text = Flexible(
-      child: Text(
-        label,
-        maxLines: 1,
-        overflow: TextOverflow.ellipsis,
-        style: context.qioText.bodyMedium.copyWith(
-          fontSize: 15,
-          fontWeight: FontWeight.w600,
-          color: fg,
+      child: FittedBox(
+        fit: BoxFit.scaleDown,
+        child: Text(
+          label,
+          maxLines: 1,
+          style: context.qioText.bodyMedium.copyWith(
+            fontSize: 15,
+            fontWeight: FontWeight.w600,
+            color: fg,
+          ),
         ),
       ),
     );

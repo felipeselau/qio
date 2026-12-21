@@ -55,4 +55,15 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('item-x'), findsOneWidget);
   });
+
+  testWidgets('reduce motion removes departed entries at once', (tester) async {
+    Widget still(List<QueueEntry> entries) => MediaQuery(
+      data: const MediaQueryData(disableAnimations: true),
+      child: host(entries),
+    );
+    await tester.pumpWidget(still([entry('a', 1), entry('b', 2)]));
+    await tester.pumpWidget(still([entry('b', 2)]));
+    await tester.pump();
+    expect(find.text('item-a'), findsNothing);
+  });
 }

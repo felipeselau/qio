@@ -93,7 +93,7 @@ class SectionHeader extends StatelessWidget {
             ),
             if (trailing != null) ...[
               const SizedBox(width: 8),
-              Flexible(
+              Expanded(
                 child: Text(
                   trailing!,
                   maxLines: 2,
