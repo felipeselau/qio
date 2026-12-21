@@ -7,7 +7,6 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:qio_app/models/queue.dart';
 import 'package:qio_app/models/queue_entry.dart';
 import 'package:qio_app/screens/queue_panel_screen.dart';
-import 'package:qio_app/widgets/queue_panel/animated_entry_list.dart';
 import 'package:qio_app/widgets/queue_panel/waiting_tile.dart';
 
 import '../helpers/fake_services.dart';

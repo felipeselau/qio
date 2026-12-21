@@ -1,10 +1,10 @@
 import 'package:flutter/material.dart';
 
 import '../../models/queue_entry.dart';
-import '../../theme/qio_palette.dart';
+import 'waiting_tile.dart';
 
-class AnimatedEntryList extends StatefulWidget {
-  const AnimatedEntryList({
+class SliverEntryList extends StatefulWidget {
+  const SliverEntryList({
     super.key,
     required this.entries,
     required this.itemBuilder,
@@ -14,15 +14,15 @@ class AnimatedEntryList extends StatefulWidget {
   final Widget Function(BuildContext context, QueueEntry entry) itemBuilder;
 
   @override
-  State<AnimatedEntryList> createState() => _AnimatedEntryListState();
+  State<SliverEntryList> createState() => _SliverEntryListState();
 }
 
-class _AnimatedEntryListState extends State<AnimatedEntryList> {
+class _SliverEntryListState extends State<SliverEntryList> {
   final _listKey = GlobalKey<SliverAnimatedListState>();
   late List<QueueEntry> _items = List.of(widget.entries);
 
   @override
-  void didUpdateWidget(covariant AnimatedEntryList oldWidget) {
+  void didUpdateWidget(covariant SliverEntryList oldWidget) {
     super.didUpdateWidget(oldWidget);
     final incoming = widget.entries;
     final incomingIds = {for (final e in incoming) e.id};
@@ -30,14 +30,15 @@ class _AnimatedEntryListState extends State<AnimatedEntryList> {
 
     for (var i = _items.length - 1; i >= 0; i--) {
       if (!incomingIds.contains(_items[i].id)) {
+        final wasLast = i == _items.length - 1;
         final removed = _items.removeAt(i);
         _listKey.currentState?.removeItem(
           i,
           (context, animation) => _transition(
             animation,
             EntryCell(
-              first: false,
-              last: false,
+              first: i == 0,
+              last: wasLast,
               child: widget.itemBuilder(context, removed),
             ),
             fromRight: true,
@@ -112,31 +113,6 @@ class _AnimatedEntryListState extends State<AnimatedEntryList> {
           ),
         );
       },
-    );
-  }
-}
-
-class EntryCell extends StatelessWidget {
-  const EntryCell({
-    super.key,
-    required this.first,
-    required this.last,
-    required this.child,
-  });
-
-  final bool first;
-  final bool last;
-  final Widget child;
-
-  @override
-  Widget build(BuildContext context) {
-    const radius = Radius.circular(14);
-    return ClipRRect(
-      borderRadius: BorderRadius.vertical(
-        top: first ? radius : Radius.zero,
-        bottom: last ? radius : Radius.zero,
-      ),
-      child: ColoredBox(color: context.qio.cell, child: child),
     );
   }
 }

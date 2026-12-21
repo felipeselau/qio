@@ -10,7 +10,7 @@ import '../../services/goal_risk.dart' show estimatedWaitMin;
 import '../../services/queue_service.dart';
 import '../../widgets/qio_responsive_body.dart';
 import '../shell/glass_bar.dart';
-import 'animated_entry_list.dart';
+import 'sliver_entry_list.dart';
 import 'call_board.dart';
 import 'goal_risk_banner.dart';
 import 'queue_settings_sections.dart';
@@ -162,7 +162,7 @@ class _QueuePanelBodyState extends State<QueuePanelBody> {
         l10n.waitEstimate(durationText(l10n, estimateMin)),
     ].join(' · ');
 
-    final lists = <Widget>[
+    final slivers = <Widget>[
       if (others.isNotEmpty) ...[
         SliverToBoxAdapter(child: SectionHeader(title: l10n.servingByOthers)),
         SliverToBoxAdapter(
@@ -206,7 +206,7 @@ class _QueuePanelBodyState extends State<QueuePanelBody> {
           ),
         ),
       if (waiting.isNotEmpty)
-        AnimatedEntryList(
+        SliverEntryList(
           entries: waiting,
           itemBuilder: (context, e) => WaitingTile(
             entry: e,
@@ -261,7 +261,7 @@ class _QueuePanelBodyState extends State<QueuePanelBody> {
                     slivers: [
                       SliverPadding(
                         padding: const EdgeInsets.fromLTRB(8, 0, 16, 24),
-                        sliver: SliverMainAxisGroup(slivers: lists),
+                        sliver: SliverMainAxisGroup(slivers: slivers),
                       ),
                     ],
                   ),
@@ -279,7 +279,7 @@ class _QueuePanelBodyState extends State<QueuePanelBody> {
                 sliver: SliverMainAxisGroup(
                   slivers: [
                     SliverToBoxAdapter(child: board),
-                    ...lists,
+                    ...slivers,
                   ],
                 ),
               ),

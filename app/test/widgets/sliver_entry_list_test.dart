@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:qio_app/models/queue_entry.dart';
-import 'package:qio_app/widgets/queue_panel/animated_entry_list.dart';
+import 'package:qio_app/widgets/queue_panel/sliver_entry_list.dart';
 
 QueueEntry entry(String id, int ticket) => QueueEntry(
   id: id,
@@ -16,7 +16,7 @@ Widget host(List<QueueEntry> entries) => MaterialApp(
   home: Scaffold(
     body: CustomScrollView(
       slivers: [
-        AnimatedEntryList(
+        SliverEntryList(
           entries: entries,
           itemBuilder: (context, e) => Text('item-${e.id}'),
         ),

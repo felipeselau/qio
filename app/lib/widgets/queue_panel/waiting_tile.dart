@@ -24,15 +24,38 @@ class EntryAction {
   final Key? key;
 }
 
+const double entryCellRadius = 14;
+
 class EntryBlock extends StatelessWidget {
   const EntryBlock({super.key, required this.child});
 
   final Widget child;
 
   @override
+  Widget build(BuildContext context) =>
+      EntryCell(first: true, last: true, child: child);
+}
+
+class EntryCell extends StatelessWidget {
+  const EntryCell({
+    super.key,
+    required this.first,
+    required this.last,
+    required this.child,
+  });
+
+  final bool first;
+  final bool last;
+  final Widget child;
+
+  @override
   Widget build(BuildContext context) {
+    const radius = Radius.circular(entryCellRadius);
     return ClipRRect(
-      borderRadius: BorderRadius.circular(14),
+      borderRadius: BorderRadius.vertical(
+        top: first ? radius : Radius.zero,
+        bottom: last ? radius : Radius.zero,
+      ),
       child: ColoredBox(color: context.qio.cell, child: child),
     );
   }
