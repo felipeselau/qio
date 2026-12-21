@@ -8,7 +8,7 @@ import '../../services/wait_format.dart';
 import '../../theme/qio_palette.dart';
 import '../../theme/qio_text_styles.dart';
 import 'phone_call_button.dart';
-import 'wait_text.dart';
+import '../../services/wait_text.dart';
 
 class EntryAction {
   const EntryAction({
@@ -126,33 +126,27 @@ class WaitingTile extends StatelessWidget {
   final bool showDivider;
   final UrlLauncher? launcher;
 
-  WaitInfo? get _wait => called
-      ? null
+  WaitInfo _describe(DateTime now) => called
+      ? describeCalled(now: now, calledAt: entry.calledAt)
       : describeWait(
-          now: DateTime.now(),
+          now: now,
           joinedAt: entry.joinedAt,
           slotStart: entry.slotStart,
         );
 
-  String _meta(AppLocalizations l10n) {
-    final wait = _wait;
-    if (wait != null) {
+  String _meta(AppLocalizations l10n, WaitInfo wait) {
+    if (!called) {
       return [
         waitText(l10n, wait, slotStart: entry.slotStart),
         if (entry.manual) l10n.manualBadge,
       ].join(' · ');
     }
-    final now = DateTime.now();
-    final minutes = now
-        .difference(entry.calledAt ?? now)
-        .inMinutes
-        .clamp(0, 99999);
     return [
       if (entry.slotStart != null)
         l10n.waitTileSlot(
           formatSlotStart(entry.slotStart!.millisecondsSinceEpoch),
         ),
-      l10n.calledAgo(minutes),
+      calledText(l10n, wait),
       if (entry.manual) l10n.manualBadge,
     ].join(' · ');
   }
@@ -168,7 +162,8 @@ class WaitingTile extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final p = context.qio;
-    final meta = _meta(l10n);
+    final wait = _describe(DateTime.now());
+    final meta = _meta(l10n, wait);
     return Semantics(
       button: true,
       label: '${l10n.ticketSpoken(entry.ticket)}, ${entry.name}, $meta',
@@ -224,7 +219,7 @@ class WaitingTile extends StatelessWidget {
                           maxLines: 2,
                           overflow: TextOverflow.ellipsis,
                           style: context.qioText.label.copyWith(
-                            color: _wait?.alert == true
+                            color: wait.alert
                                 ? p.statusPausedText
                                 : p.textSecondary,
                           ),

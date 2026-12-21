@@ -31,7 +31,7 @@ WaitInfo describeWait({
 
 WaitInfo _describeSlot(DateTime now, DateTime slotStart) {
   final delta = slotStart.difference(now);
-  if (delta.abs() >= _staleAfter) {
+  if (-delta >= _staleAfter) {
     return WaitInfo(WaitKind.sinceDate, date: slotStart, alert: true);
   }
   if (delta > Duration.zero) {

@@ -97,6 +97,13 @@ void main() {
       expect(info.date, start);
       expect(info.alert, isTrue);
     });
+
+    test('a slot more than 24 hours ahead keeps counting down', () {
+      final info = slot(const Duration(hours: 25));
+      expect(info.kind, WaitKind.slotIn);
+      expect(info.minutes, 25 * 60);
+      expect(info.alert, isFalse);
+    });
   });
 
   group('durationParts', () {

@@ -1099,6 +1099,8 @@
   "nextTicketLabel": "Next ticket",
   "boardClosedLabel": "QUEUE CLOSED",
   "calledAgo": "{minutes, plural, =0{Called just now} =1{Called 1 min ago} other{Called {minutes} min ago}}",
+  "calledAgoHours": "Called {hours} h {minutes} ago",
+  "calledSince": "Called since {date}",
   "waitingFor": "{minutes, plural, =0{Just joined} =1{Waiting 1 min} other{Waiting {minutes} min}}",
   "queueStatusSheetTitle": "Queue status",
   "entryActionsTitle": "Ticket {ticket} · {name}",

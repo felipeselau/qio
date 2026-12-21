@@ -62,3 +62,8 @@ aparece no celular do cliente.
 - Golden `panel_390_*` regenerado; o tour do painel se ancora no `_qrKey`, que vai para o menu
   (re-ancorar).
 - Para o new-work decidir: tempo exato da virada do número e cor da senha acesa no bloco escuro.
+
+## Decisão pós-review (#288)
+
+- Critério "bloco vs chão ≥ 3:1" no tema escuro foi **relaxado**: `#141E31` sobre `#0A0E15` dá ~1,2:1 e o fio `#2A3547` ~1,6:1. O bloco não é componente interativo (WCAG 1.4.11 não exige) e o conteúdo dele segue AA. Detalhe em `DESIGN.md` (Painel).
+- Tempo de chamada usa a mesma regra da espera (`describeCalled`/`calledText` em `services/wait_text.dart`): minutos, depois "h mm", depois "Chamada desde dd/MM".

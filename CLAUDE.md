@@ -651,8 +651,9 @@ Sempre rode lint + analyze + test antes de dar uma tarefa como concluída (ver
   o wizard de criação não pede metas.
 - Tile "Metas de atendimento" (`goals_tile.dart`) em `QueueSettingsSections` (só dono).
   Espera estimada = `waiting x (avgServiceMinAuto ?? avgServiceMin ?? 10)` (`goal_risk.dart`);
-  acima da meta, `GoalRiskBanner` no painel (dono e operador; único listener novo:
-  `watchAvgServiceMinAuto`, só com `maxWaitMin`) e selo no card da home (usa só o tempo
+  acima da meta, `GoalRiskBanner` no painel (dono e operador; assina
+  `watchAvgServiceMinAuto` só com `maxWaitMin`; o `QueuePanelBody` também assina o mesmo nó para a
+  estimativa do cabeçalho, e o SDK do RTDB compartilha um único listen por path) e selo no card da home (usa só o tempo
   **manual**, sem listener novo; pode divergir do painel).
 - Métricas em `services/goal_metrics.dart` (espera e atendimento dentro da meta, séries por
   dia e hora, períodos não atingidos, maior violação; `left` só conta se esperou mais que a
@@ -975,8 +976,13 @@ operador segue restrita a `served`/`no_show`. O app conta `left` como
 
 - Brief em `docs/redesign/brief-painel.md`, contrato em `.impeccable/surfaces/`. Topo: nome + lâmpada
   (dono toca e abre a sheet de estado) + grupo, "Adicionar pessoa" e menu ⋮ (QR, Histórico, Operadores,
-  Configurações, Pausar/Fechar). `CallBoard` (bloco escuro, cores `QioColors.board*`): senha chamada
-  acesa ou próxima senha apagada; meta em risco é uma linha dentro dele (`GoalRiskBanner(onBoard: true)`).
+  Configurações, Pausar/Fechar). `CallBoard` (bloco escuro, cores `QioColors.board*`; `boardOnDark` + fio no tema escuro): senha
+  chamada acesa ou, ocioso, a última senha chamada apagada (`meta/serving` via `watchServing`; "—" se
+  nenhuma) com "Próxima: N · Nome"/"Ninguém na fila"; meta em risco é uma linha dentro dele
+  (`GoalRiskBanner(onBoard: true)`). Tempos (espera, horário, chamada) vêm de `services/wait_format.dart`
+  (puro) + `services/wait_text.dart` (l10n): minutos, "h mm" a partir de 60 min, "desde dd/MM" a partir
+  de 24 h (alerta); slot com tolerância `slotGrace` 15 min (igual a `SLOT_GRACE_MS`). Cabeçalho "Na fila"
+  mostra `~N min de espera` (`estimatedWaitMin`, nunca em modo schedule); a pílula some com a fila vazia.
   `QueueActionBar` é a pílula de vidro (chaves `pill-call-next`, `pill-served`, `pill-no-show`,
   `pill-reopen`); ≥ 900 dp ela fica sob o bloco, na coluna esquerda. Linhas (`WaitingTile`) abrem a
   sheet `showEntryActions` (chaves `entry-row-<id>`, `entry-action-*`). "Excluir fila" fica no fim de

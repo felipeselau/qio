@@ -165,7 +165,7 @@ Neutros frios de guichê com um único acento: o azul Qio, que acende números e
 - **Texto de estado**: aberta #047857, pausada #92400E, fechada #B91C1C (noite #34D399 / #FBBF24 / #FCA5A5), sempre junto da lâmpada.
 
 ### Bloco de chamada
-Único campo escuro do app, igual nos dois temas: **Painel** (#0E1726; no tema escuro #141E31, mais claro que o chão #0A0E15), senha **acesa** (#60A5FA, em atendimento) ou **apagada** (#6B7689, última senha chamada, ou "—" se nenhuma), texto #F1F5F9 e apoio #A3AEC2; contorno #2A3547 nos botões e no fio interno. No tema escuro o bloco ganha fio de 1 px (#2A3547) para se separar do chão.
+Único campo escuro do app, igual nos dois temas: **Painel** (#0E1726; no tema escuro #141E31, mais claro que o chão #0A0E15), senha **acesa** (#60A5FA, em atendimento) ou **apagada** (#6B7689, última senha chamada, ou "—" se nenhuma), texto #F1F5F9 e apoio #A3AEC2; contorno #2A3547 nos botões e no fio interno. No tema escuro o bloco ganha fio de 1 px (#2A3547) para se separar do chão. Bloco vs chão fica em ~1,2:1 (fio 1,6:1) de propósito: o bloco não é componente interativo (WCAG 1.4.11 não se aplica) e quem o identifica é o conteúdo (texto AA; senha apagada #6B7689 só em 96 px, texto grande). Um fio de 3:1 (~#5B6579) pesaria mais que a senha.
 
 ### Cor da fila
 As 8 cores de `brand_palette.dart` (`brandColor`) aparecem só como tique de 4×28 px na borda inicial da célula e como barra de 4 px no cabeçalho do grupo (`colorHex`). Nunca preenchem a célula.

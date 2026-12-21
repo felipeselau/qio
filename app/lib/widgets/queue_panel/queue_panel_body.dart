@@ -5,6 +5,8 @@ import 'package:flutter/material.dart';
 import '../../l10n/app_localizations.dart';
 import '../../models/queue.dart';
 import '../../models/queue_entry.dart';
+import '../../models/queue_info.dart';
+import '../../services/goal_risk.dart' show estimatedWaitMin;
 import '../../services/queue_service.dart';
 import '../../widgets/qio_responsive_body.dart';
 import '../shell/glass_bar.dart';
@@ -12,7 +14,7 @@ import 'animated_entry_list.dart';
 import 'call_board.dart';
 import 'goal_risk_banner.dart';
 import 'queue_settings_sections.dart';
-import 'wait_text.dart';
+import '../../services/wait_text.dart';
 import 'waiting_tile.dart';
 
 const double panelMaxWidth = 1100;
@@ -141,7 +143,7 @@ class _QueuePanelBodyState extends State<QueuePanelBody> {
               queueId: widget.queueId,
               goals: queue?.goals,
               waiting: waiting.length,
-              manualAvgMin: queue?.avgServiceMin ?? 10,
+              manualAvgMin: queue?.avgServiceMin ?? defaultAvgServiceMin,
               queues: service,
               onBoard: true,
             ),
@@ -149,7 +151,11 @@ class _QueuePanelBodyState extends State<QueuePanelBody> {
 
     final estimateMin = waiting.isEmpty || queue?.isScheduled == true
         ? null
-        : (waiting.length * (avgAuto ?? queue?.avgServiceMin ?? 10)).round();
+        : estimatedWaitMin(
+            waiting.length,
+            auto: avgAuto,
+            manual: queue?.avgServiceMin,
+          );
     final headerTrailing = [
       if (maxWaiting > 0) l10n.waitingCounter(waiting.length, maxWaiting),
       if (estimateMin != null)

@@ -6,6 +6,7 @@ import '../../l10n/app_localizations.dart';
 import '../../models/queue.dart';
 import '../../models/queue_entry.dart';
 import '../../services/phone_call.dart';
+import '../../services/wait_text.dart';
 import '../../theme/qio_colors.dart';
 import '../../theme/qio_text_styles.dart';
 import '../../models/queue_slot.dart';
@@ -45,7 +46,7 @@ class CallBoard extends StatelessWidget {
     final lit = called != null;
     final idle = !closed && !lit;
     final now = DateTime.now();
-    final lastCalled = serving != null && serving! > 0 ? '$serving' : '—';
+    final lastServed = serving != null && serving! > 0 ? serving : null;
 
     final label = closed
         ? ''
@@ -60,12 +61,8 @@ class CallBoard extends StatelessWidget {
       meta = isOwner ? l10n.closedOwnerHint : l10n.closedOperatorHint;
     } else if (called != null) {
       headline = called.name;
-      final minutes = now
-          .difference(called.calledAt ?? now)
-          .inMinutes
-          .clamp(0, 99999);
       meta = [
-        l10n.calledAgo(minutes),
+        calledText(l10n, describeCalled(now: now, calledAt: called.calledAt)),
         if (called.slotStart != null)
           l10n.waitTileSlot(
             formatSlotStart(called.slotStart!.millisecondsSinceEpoch),
@@ -73,16 +70,17 @@ class CallBoard extends StatelessWidget {
         if (called.manual) l10n.manualBadge,
       ].join(' · ');
     } else {
-      headline = next == null
+      final upNext = next;
+      headline = upNext == null
           ? l10n.nobodyInQueue
-          : l10n.nextInLine(next!.ticket, next!.name);
+          : l10n.nextInLine(upNext.ticket, upNext.name);
       meta = '';
     }
 
     final spoken = [
       label,
       if (called != null) l10n.ticketSpoken(called.ticket),
-      if (idle && lastCalled != '—') l10n.ticketSpoken(serving!),
+      if (idle && lastServed != null) l10n.ticketSpoken(lastServed),
       headline,
       if (meta.isNotEmpty) meta,
     ].join(', ');
@@ -137,7 +135,9 @@ class CallBoard extends StatelessWidget {
                       const SizedBox(height: 20)
                     else
                       _BoardNumber(
-                        text: called == null ? lastCalled : '${called.ticket}',
+                        text: called == null
+                            ? (lastServed == null ? '—' : '$lastServed')
+                            : '${called.ticket}',
                         lit: lit,
                       ),
                     if (!idle) ...[

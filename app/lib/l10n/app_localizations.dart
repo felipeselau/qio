@@ -5982,6 +5982,18 @@ abstract class AppLocalizations {
   /// **'{minutes, plural, =0{Chamada agora} =1{Chamada há 1 min} other{Chamada há {minutes} min}}'**
   String calledAgo(int minutes);
 
+  /// No description provided for @calledAgoHours.
+  ///
+  /// In pt, this message translates to:
+  /// **'Chamada há {hours} h {minutes}'**
+  String calledAgoHours(int hours, String minutes);
+
+  /// No description provided for @calledSince.
+  ///
+  /// In pt, this message translates to:
+  /// **'Chamada desde {date}'**
+  String calledSince(DateTime date);
+
   /// No description provided for @waitingFor.
   ///
   /// In pt, this message translates to:

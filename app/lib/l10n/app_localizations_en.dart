@@ -3598,6 +3598,19 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String calledAgoHours(int hours, String minutes) {
+    return 'Called $hours h $minutes ago';
+  }
+
+  @override
+  String calledSince(DateTime date) {
+    final intl.DateFormat dateDateFormat = intl.DateFormat.Md(localeName);
+    final String dateString = dateDateFormat.format(date);
+
+    return 'Called since $dateString';
+  }
+
+  @override
   String waitingFor(int minutes) {
     String _temp0 = intl.Intl.pluralLogic(
       minutes,

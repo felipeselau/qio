@@ -525,6 +525,16 @@ void main() {
     expect(find.textContaining('Desde '), findsOneWidget);
   });
 
+  testWidgets('stale called entry shows the date on the board', (tester) async {
+    final queues = service(
+      entries: [fakeEntry('e1', 1, name: 'Ana', status: EntryStatus.called)],
+    );
+    await pumpApp(tester, panel(queues), size: tall);
+    await tick(tester);
+    expect(find.textContaining('Chamada desde '), findsOneWidget);
+    expect(find.textContaining('min'), findsNothing);
+  });
+
   testWidgets('wide layout centers both columns and drops the pill ring', (
     tester,
   ) async {

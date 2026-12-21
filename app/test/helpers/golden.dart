@@ -15,6 +15,17 @@ class TolerantGoldenComparator extends LocalFileComparator {
 
   @override
   Future<bool> compare(Uint8List imageBytes, Uri golden) async {
+    final file = File.fromUri(basedir.resolveUri(golden));
+    if (!file.existsSync()) {
+      final name = golden.pathSegments.last.replaceAll('.png', '');
+      final out =
+          File.fromUri(basedir.resolve('failures/${name}_testImage.png'))
+            ..createSync(recursive: true)
+            ..writeAsBytesSync(imageBytes);
+      throw FlutterError(
+        'Golden ausente: $golden. Render gravado em ${out.path}.',
+      );
+    }
     final result = await GoldenFileComparator.compareLists(
       imageBytes,
       await getGoldenBytes(golden),

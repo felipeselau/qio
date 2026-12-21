@@ -1099,6 +1099,8 @@
   "nextTicketLabel": "Próximo turno",
   "boardClosedLabel": "FILA CERRADA",
   "calledAgo": "{minutes, plural, =0{Llamado ahora} =1{Llamado hace 1 min} other{Llamado hace {minutes} min}}",
+  "calledAgoHours": "Llamado hace {hours} h {minutes}",
+  "calledSince": "Llamado desde {date}",
   "waitingFor": "{minutes, plural, =0{Acaba de entrar} =1{Esperando hace 1 min} other{Esperando hace {minutes} min}}",
   "queueStatusSheetTitle": "Estado de la fila",
   "entryActionsTitle": "Turno {ticket} · {name}",
