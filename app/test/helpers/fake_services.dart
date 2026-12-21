@@ -415,6 +415,16 @@ class FakeQueueService implements QueueService {
         .stream;
   }
 
+  int? serving;
+  final Map<String, StreamController<int?>> servingControllers = {};
+
+  @override
+  Stream<int?> watchServing(String queueId) async* {
+    yield serving;
+    yield* (servingControllers[queueId] ??= StreamController<int?>.broadcast())
+        .stream;
+  }
+
   @override
   Future<Queue> duplicateQueue(String queueId, {required String name}) async {
     calls.add('duplicate:$queueId:$name');

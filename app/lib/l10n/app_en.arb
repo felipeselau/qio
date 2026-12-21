@@ -1099,10 +1099,22 @@
   "nextTicketLabel": "Next ticket",
   "boardClosedLabel": "QUEUE CLOSED",
   "calledAgo": "{minutes, plural, =0{Called just now} =1{Called 1 min ago} other{Called {minutes} min ago}}",
+  "calledAgoHours": "Called {hours} h {minutes} ago",
+  "calledSince": "Called since {date}",
   "waitingFor": "{minutes, plural, =0{Just joined} =1{Waiting 1 min} other{Waiting {minutes} min}}",
   "queueStatusSheetTitle": "Queue status",
   "entryActionsTitle": "Ticket {ticket} · {name}",
   "callPersonAction": "Call",
   "ticketSpoken": "ticket {ticket}",
-  "tourPanelMenuBody": "Tap ⋮, then \"Queue QR code\" to show it to customers. They join without installing anything."
+  "tourPanelMenuBody": "Tap ⋮, then \"Queue QR code\" to show it to customers. They join without installing anything.",
+  "lastCalledLabel": "Last ticket called",
+  "nextInLine": "Next: {ticket} · {name}",
+  "waitingForHours": "Waiting {hours} h {minutes}",
+  "waitingSince": "Since {date}",
+  "durationMin": "{minutes} min",
+  "durationHourMin": "{hours} h {minutes}",
+  "waitSlotIn": "{time} · in {duration}",
+  "waitSlotNow": "{time} · now",
+  "waitSlotLate": "{time} · {duration} late",
+  "waitEstimate": "~{duration} wait"
 }

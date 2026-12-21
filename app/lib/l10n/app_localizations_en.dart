@@ -3598,6 +3598,19 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String calledAgoHours(int hours, String minutes) {
+    return 'Called $hours h $minutes ago';
+  }
+
+  @override
+  String calledSince(DateTime date) {
+    final intl.DateFormat dateDateFormat = intl.DateFormat.Md(localeName);
+    final String dateString = dateDateFormat.format(date);
+
+    return 'Called since $dateString';
+  }
+
+  @override
   String waitingFor(int minutes) {
     String _temp0 = intl.Intl.pluralLogic(
       minutes,
@@ -3628,4 +3641,55 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get tourPanelMenuBody =>
       'Tap ⋮, then \"Queue QR code\" to show it to customers. They join without installing anything.';
+
+  @override
+  String get lastCalledLabel => 'Last ticket called';
+
+  @override
+  String nextInLine(int ticket, String name) {
+    return 'Next: $ticket · $name';
+  }
+
+  @override
+  String waitingForHours(int hours, String minutes) {
+    return 'Waiting $hours h $minutes';
+  }
+
+  @override
+  String waitingSince(DateTime date) {
+    final intl.DateFormat dateDateFormat = intl.DateFormat.Md(localeName);
+    final String dateString = dateDateFormat.format(date);
+
+    return 'Since $dateString';
+  }
+
+  @override
+  String durationMin(int minutes) {
+    return '$minutes min';
+  }
+
+  @override
+  String durationHourMin(int hours, String minutes) {
+    return '$hours h $minutes';
+  }
+
+  @override
+  String waitSlotIn(String time, String duration) {
+    return '$time · in $duration';
+  }
+
+  @override
+  String waitSlotNow(String time) {
+    return '$time · now';
+  }
+
+  @override
+  String waitSlotLate(String time, String duration) {
+    return '$time · $duration late';
+  }
+
+  @override
+  String waitEstimate(String duration) {
+    return '~$duration wait';
+  }
 }

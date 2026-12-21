@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:qio_app/models/queue.dart';
 import 'package:qio_app/models/queue_entry.dart';
@@ -47,9 +48,12 @@ void main() {
     await tick(tester);
     expect(find.text('Padaria'), findsWidgets);
     expect(find.text('Aberta'), findsOneWidget);
-    expect(find.text('Próxima senha'), findsOneWidget);
+    expect(find.text('Última senha chamada'), findsOneWidget);
+    expect(find.text('—'), findsOneWidget);
     expect(find.text('Ninguém na fila'), findsOneWidget);
-    expect(find.text('Chamar próximo'), findsOneWidget);
+    expect(find.text('Na fila'), findsOneWidget);
+    expect(find.byKey(const ValueKey('pill-call-next')), findsNothing);
+    expect(find.text('Chamar próximo'), findsNothing);
     expect(queues.calls, contains('ensureMirror:q1'));
   });
 
@@ -63,7 +67,9 @@ void main() {
     await pumpApp(tester, panel(queues), size: tall);
     await tick(tester);
     expect(find.text('Na fila'), findsOneWidget);
-    expect(find.text('Ana'), findsNWidgets(2));
+    expect(find.byKey(const ValueKey('board-next')), findsOneWidget);
+    expect(find.text('Próxima: 1 · Ana'), findsOneWidget);
+    expect(find.text('Ana'), findsOneWidget);
     expect(find.text('Bruno'), findsOneWidget);
     expect(find.text('Ninguém na fila'), findsNothing);
   });
@@ -78,16 +84,17 @@ void main() {
   });
 
   testWidgets('call next with empty result shows a snackbar', (tester) async {
-    final queues = service();
+    final queues = service(entries: [fakeEntry('e1', 1, name: 'Ana')]);
     await pumpApp(tester, panel(queues), size: tall);
     await tick(tester);
     await tester.tap(find.byKey(const ValueKey('pill-call-next')));
     await tick(tester);
-    expect(find.text('Ninguém na fila'), findsNWidgets(2));
+    expect(find.text('Ninguém na fila'), findsOneWidget);
   });
 
   testWidgets('call next failure shows the generic error', (tester) async {
-    final queues = service()..callNextError = Exception('x');
+    final queues = service(entries: [fakeEntry('e1', 1, name: 'Ana')])
+      ..callNextError = Exception('x');
     await pumpApp(tester, panel(queues), size: tall);
     await tick(tester);
     await tester.tap(find.byKey(const ValueKey('pill-call-next')));
@@ -469,6 +476,132 @@ void main() {
     expect(
       find.text('Sem conexão. Verifique a internet e tente novamente.'),
       findsOneWidget,
+    );
+  });
+
+  testWidgets('idle board shows the last called ticket and the next one', (
+    tester,
+  ) async {
+    final queues = service(
+      entries: [
+        fakeEntry('e1', 216, name: 'Henrique Ferreira'),
+        fakeEntry('e2', 217, name: 'Bia'),
+      ],
+    )..serving = 215;
+    await pumpApp(tester, panel(queues), size: tall);
+    await tick(tester);
+    expect(find.text('Última senha chamada'), findsOneWidget);
+    expect(find.text('215'), findsOneWidget);
+    expect(find.text('Próxima: 216 · Henrique Ferreira'), findsOneWidget);
+    expect(find.byKey(const ValueKey('pill-call-next')), findsOneWidget);
+    expect(find.text('~20 min de espera'), findsOneWidget);
+  });
+
+  testWidgets('idle board without serving shows a dash and the next', (
+    tester,
+  ) async {
+    final queues = service(entries: [fakeEntry('e1', 3, name: 'Ana')]);
+    await pumpApp(tester, panel(queues), size: tall);
+    await tick(tester);
+    expect(find.text('—'), findsOneWidget);
+    expect(find.text('Próxima: 3 · Ana'), findsOneWidget);
+  });
+
+  testWidgets('empty queue hides the call pill and the estimate', (
+    tester,
+  ) async {
+    final queues = service()..serving = 9;
+    await pumpApp(tester, panel(queues), size: tall);
+    await tick(tester);
+    expect(find.text('9'), findsOneWidget);
+    expect(find.text('Ninguém na fila'), findsOneWidget);
+    expect(find.byKey(const ValueKey('pill-call-next')), findsNothing);
+    expect(find.textContaining('de espera'), findsNothing);
+  });
+
+  testWidgets('stale entry shows the date in the list', (tester) async {
+    final queues = service(entries: [fakeEntry('e1', 1, name: 'Ana')]);
+    await pumpApp(tester, panel(queues), size: tall);
+    await tick(tester);
+    expect(find.textContaining('Desde '), findsOneWidget);
+  });
+
+  testWidgets('waiting block ends with its last row', (tester) async {
+    final queues = service(
+      entries: [
+        fakeEntry('e1', 1, name: 'Ana'),
+        fakeEntry('e2', 2, name: 'Bruno'),
+      ],
+    );
+    await pumpApp(tester, panel(queues), size: tall);
+    await tick(tester);
+    final block = tester.getRect(find.byType(EntryBlock).last);
+    final last = tester.getRect(find.byType(WaitingTile).last);
+    expect(block.bottom, last.bottom);
+  });
+
+  testWidgets('header estimate hugs the right edge', (tester) async {
+    final queues = service(entries: [fakeEntry('e1', 1, name: 'Ana')]);
+    await pumpApp(tester, panel(queues), size: const Size(800, 2600));
+    await tick(tester);
+    final estimate = tester.getRect(find.textContaining('de espera'));
+    final block = tester.getRect(find.byType(EntryBlock).last);
+    expect(estimate.right, closeTo(block.right - 4, 1));
+  });
+
+  testWidgets('pill labels stay whole with large text at 320', (tester) async {
+    tester.platformDispatcher.textScaleFactorTestValue = 2.0;
+    addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+    final queues = service(
+      entries: [fakeEntry('e1', 1, name: 'Ana', status: EntryStatus.called)],
+    );
+    await pumpApp(tester, panel(queues), size: const Size(320, 700));
+    await tick(tester);
+    for (final label in ['Não compareceu', 'Atendido']) {
+      final paragraph = tester.renderObject<RenderParagraph>(find.text(label));
+      expect(paragraph.didExceedMaxLines, isFalse, reason: label);
+    }
+  });
+
+  testWidgets('stale called entry shows the date on the board', (tester) async {
+    final queues = service(
+      entries: [fakeEntry('e1', 1, name: 'Ana', status: EntryStatus.called)],
+    );
+    await pumpApp(tester, panel(queues), size: tall);
+    await tick(tester);
+    expect(find.textContaining('Chamada desde '), findsOneWidget);
+    expect(find.textContaining('min'), findsNothing);
+  });
+
+  testWidgets('wide layout centers both columns and drops the pill ring', (
+    tester,
+  ) async {
+    final queues = service(
+      entries: [
+        fakeEntry('e1', 1, name: 'Ana'),
+        fakeEntry('e2', 2),
+      ],
+    );
+    await pumpApp(tester, panel(queues), size: const Size(1600, 900));
+    await tick(tester);
+    final board = tester.getRect(find.byKey(const ValueKey('call-board')));
+    final back = tester.getRect(find.byType(BackButton));
+    final menu = tester.getRect(find.byTooltip('Mais ações'));
+    expect(board.left, 266);
+    expect(board.width, 368);
+    expect(back.left, closeTo(250, 8));
+    expect(menu.right, closeTo(1350, 12));
+    final pill = find.byKey(const ValueKey('pill-call-next'));
+    expect(pill, findsOneWidget);
+    expect(
+      find
+          .ancestor(of: pill, matching: find.byType(DecoratedBox))
+          .evaluate()
+          .where((e) {
+            final d = (e.widget as DecoratedBox).decoration;
+            return d is BoxDecoration && d.border != null;
+          }),
+      isEmpty,
     );
   });
 }

@@ -3611,6 +3611,19 @@ class AppLocalizationsEs extends AppLocalizations {
   }
 
   @override
+  String calledAgoHours(int hours, String minutes) {
+    return 'Llamado hace $hours h $minutes';
+  }
+
+  @override
+  String calledSince(DateTime date) {
+    final intl.DateFormat dateDateFormat = intl.DateFormat.Md(localeName);
+    final String dateString = dateDateFormat.format(date);
+
+    return 'Llamado desde $dateString';
+  }
+
+  @override
   String waitingFor(int minutes) {
     String _temp0 = intl.Intl.pluralLogic(
       minutes,
@@ -3641,4 +3654,55 @@ class AppLocalizationsEs extends AppLocalizations {
   @override
   String get tourPanelMenuBody =>
       'Toca ⋮ y luego \"Código QR de la fila\" para mostrarlo a los clientes. Entran sin instalar nada.';
+
+  @override
+  String get lastCalledLabel => 'Último turno llamado';
+
+  @override
+  String nextInLine(int ticket, String name) {
+    return 'Próximo: $ticket · $name';
+  }
+
+  @override
+  String waitingForHours(int hours, String minutes) {
+    return 'Esperando hace $hours h $minutes';
+  }
+
+  @override
+  String waitingSince(DateTime date) {
+    final intl.DateFormat dateDateFormat = intl.DateFormat.Md(localeName);
+    final String dateString = dateDateFormat.format(date);
+
+    return 'Desde $dateString';
+  }
+
+  @override
+  String durationMin(int minutes) {
+    return '$minutes min';
+  }
+
+  @override
+  String durationHourMin(int hours, String minutes) {
+    return '$hours h $minutes';
+  }
+
+  @override
+  String waitSlotIn(String time, String duration) {
+    return '$time · en $duration';
+  }
+
+  @override
+  String waitSlotNow(String time) {
+    return '$time · ahora';
+  }
+
+  @override
+  String waitSlotLate(String time, String duration) {
+    return '$time · $duration de retraso';
+  }
+
+  @override
+  String waitEstimate(String duration) {
+    return '~$duration de espera';
+  }
 }

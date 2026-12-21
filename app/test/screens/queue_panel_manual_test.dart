@@ -78,8 +78,8 @@ void main() {
     );
     await pumpApp(tester, panel(queues, FakeManualEntryService()), size: tall);
     await tick(tester);
-    expect(find.textContaining('Adicionada no balcão'), findsNWidgets(2));
-    expect(find.text('Dona Maria'), findsNWidgets(2));
+    expect(find.textContaining('Adicionada no balcão'), findsOneWidget);
+    expect(find.text('Dona Maria'), findsOneWidget);
     await tester.tap(find.byKey(const ValueKey('entry-row-m1')));
     await tester.pumpAndSettle();
     expect(find.text('(11) 3333-4444'), findsOneWidget);

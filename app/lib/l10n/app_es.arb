@@ -1099,10 +1099,22 @@
   "nextTicketLabel": "Próximo turno",
   "boardClosedLabel": "FILA CERRADA",
   "calledAgo": "{minutes, plural, =0{Llamado ahora} =1{Llamado hace 1 min} other{Llamado hace {minutes} min}}",
+  "calledAgoHours": "Llamado hace {hours} h {minutes}",
+  "calledSince": "Llamado desde {date}",
   "waitingFor": "{minutes, plural, =0{Acaba de entrar} =1{Esperando hace 1 min} other{Esperando hace {minutes} min}}",
   "queueStatusSheetTitle": "Estado de la fila",
   "entryActionsTitle": "Turno {ticket} · {name}",
   "callPersonAction": "Llamar por teléfono",
   "ticketSpoken": "turno {ticket}",
-  "tourPanelMenuBody": "Toca ⋮ y luego \"Código QR de la fila\" para mostrarlo a los clientes. Entran sin instalar nada."
+  "tourPanelMenuBody": "Toca ⋮ y luego \"Código QR de la fila\" para mostrarlo a los clientes. Entran sin instalar nada.",
+  "lastCalledLabel": "Último turno llamado",
+  "nextInLine": "Próximo: {ticket} · {name}",
+  "waitingForHours": "Esperando hace {hours} h {minutes}",
+  "waitingSince": "Desde {date}",
+  "durationMin": "{minutes} min",
+  "durationHourMin": "{hours} h {minutes}",
+  "waitSlotIn": "{time} · en {duration}",
+  "waitSlotNow": "{time} · ahora",
+  "waitSlotLate": "{time} · {duration} de retraso",
+  "waitEstimate": "~{duration} de espera"
 }

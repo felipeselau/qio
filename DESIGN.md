@@ -23,6 +23,7 @@ colors:
   glass-edge: "#0F172A1F"
   selected-tint: "#2563EB1A"
   board: "#0E1726"
+  board-on-dark: "#141E31"
   board-lit: "#60A5FA"
   board-unlit: "#6B7689"
   board-text: "#F1F5F9"
@@ -164,7 +165,7 @@ Neutros frios de guichê com um único acento: o azul Qio, que acende números e
 - **Texto de estado**: aberta #047857, pausada #92400E, fechada #B91C1C (noite #34D399 / #FBBF24 / #FCA5A5), sempre junto da lâmpada.
 
 ### Bloco de chamada
-Único campo escuro do app, igual nos dois temas: **Painel** (#0E1726), senha **acesa** (#60A5FA, chamada) ou **apagada** (#6B7689, próxima senha), texto #F1F5F9 e apoio #A3AEC2; contorno #2A3547 nos botões e no fio interno. No tema escuro o bloco ganha fio de 1 px (`line`) para se separar do chão.
+Único campo escuro do app, igual nos dois temas: **Painel** (#0E1726; no tema escuro #141E31, mais claro que o chão #0A0E15), senha **acesa** (#60A5FA, em atendimento) ou **apagada** (#6B7689, última senha chamada, ou "—" se nenhuma), texto #F1F5F9 e apoio #A3AEC2; contorno #2A3547 nos botões e no fio interno. No tema escuro o bloco ganha fio de 1 px (#2A3547) para se separar do chão. Bloco vs chão fica em ~1,2:1 (fio 1,6:1) de propósito: o bloco não é componente interativo (WCAG 1.4.11 não se aplica) e quem o identifica é o conteúdo (texto AA; senha apagada #6B7689 só em 96 px, texto grande). Um fio de 3:1 (~#5B6579) pesaria mais que a senha.
 
 ### Cor da fila
 As 8 cores de `brand_palette.dart` (`brandColor`) aparecem só como tique de 4×28 px na borda inicial da célula e como barra de 4 px no cabeçalho do grupo (`colorHex`). Nunca preenchem a célula.
@@ -213,9 +214,11 @@ Raio 14 px para blocos de grupo, 20 px no topo de bottom sheets, pílula (metade
 
 **Linha de fila.** 64 dp, toque abre o painel; pausar e QR no menu da linha; long-press entra em seleção (fundo `selected-tint`, 150 ms). Rótulo falado reúne nome, estado e espera.
 
-**Bloco de chamada (painel da fila).** Raio 14, campo #0E1726. Rótulo de estado 13/500 em tom de apoio ("Chamando agora", "Próxima senha"; nenhum com a fila fechada), senha Barlow SC 600 de 96 (acesa quando chamada, apagada quando é a próxima), nome 18/600, tempo 13 e uma faixa reservada de 48 dp: "Chamar de novo" + ligar com alguém chamado, ou a linha de meta em risco quando ocioso (a altura não muda ao chamar). A senha troca no lugar: sai para cima e entra por baixo em 220 ms, com a cor indo de apagada para acesa; zero com `disableAnimations`.
+**Bloco de chamada (painel da fila).** Raio 14, campo #0E1726 (#141E31 no tema escuro, com fio #2A3547). Rótulo de estado 13/500 em tom de apoio ("Chamando agora", "Última senha chamada"; nenhum com a fila fechada), senha Barlow SC 600 de 96. Com chamado: senha acesa, nome 18/600, tempo 13 e uma faixa reservada de 48 dp com "Chamar de novo" + ligar. Ocioso: senha apagada = última chamada (`meta/serving`; "—" se nenhuma), sem nome, e a faixa de 48 dp mostra "Próxima: 216 · Nome" (ou "Ninguém na fila"), seguida da linha de meta em risco. A senha troca no lugar: sai para cima e entra por baixo em 220 ms, com a cor indo de apagada para acesa; zero com `disableAnimations`.
 
-**Pílula de ação (painel da fila).** Mesma pílula de vidro da barra. Sem chamado: "Chamar próximo" azul cheio. Com chamado: "Não compareceu" (texto) + "Atendido" (azul cheio). Fila fechada: "Reabrir" só para o dono. Em telas ≥ 900 dp ela deixa de flutuar, perde o vidro (vira célula sólida com fio) e fica sob o bloco, na coluna da esquerda.
+**Tempo de espera.** < 60 min "12 min"; < 24 h "1 h 05"; ≥ 24 h "Desde 26/11" em tom de alerta. Hora marcada, relativo ao horário: "18:00 · em 15 min", "18:00 · agora" (até 15 min depois), "18:00 · atrasado 40 min".
+
+**Pílula de ação (painel da fila).** Mesma pílula de vidro da barra. Sem chamado: "Chamar próximo" azul cheio (some com a fila vazia). Com chamado: "Não compareceu" (texto) + "Atendido" (azul cheio). Fila fechada: "Reabrir" só para o dono. Em telas ≥ 900 dp ela deixa de flutuar, perde o vidro e a cápsula (botão azul simples, sem anel duplo) e fica sob o bloco, na coluna da esquerda de 400 dp. Topo e corpo compartilham a largura máxima de 1100 dp, centralizada; o cabeçalho da lista traz "Na fila · 2 · ~20 min de espera" (sem estimativa em hora marcada).
 
 **Linha de senha.** 64 dp em bloco de 14 com fio: senha em Barlow 22 à esquerda (acesa se a pessoa está em atendimento), nome 15/500 e "Esperando há N min" / horário / "Adicionada no balcão". Toque abre a sheet de ações (Chamar agora, Mover para o fim, Ligar); a linha não tem botões.
 

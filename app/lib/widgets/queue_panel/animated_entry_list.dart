@@ -25,6 +25,7 @@ class _AnimatedEntryListState extends State<AnimatedEntryList> {
     super.didUpdateWidget(oldWidget);
     final incoming = widget.entries;
     final incomingIds = {for (final e in incoming) e.id};
+    final still = MediaQuery.of(context).disableAnimations;
 
     for (var i = _items.length - 1; i >= 0; i--) {
       if (!incomingIds.contains(_items[i].id)) {
@@ -36,7 +37,7 @@ class _AnimatedEntryListState extends State<AnimatedEntryList> {
             widget.itemBuilder(context, removed),
             fromRight: true,
           ),
-          duration: const Duration(milliseconds: 220),
+          duration: still ? Duration.zero : const Duration(milliseconds: 220),
         );
       }
     }
@@ -49,7 +50,7 @@ class _AnimatedEntryListState extends State<AnimatedEntryList> {
         _items.insert(index, entry);
         _listKey.currentState?.insertItem(
           index,
-          duration: const Duration(milliseconds: 250),
+          duration: still ? Duration.zero : const Duration(milliseconds: 250),
         );
       } else {
         _items[at] = entry;
@@ -95,6 +96,7 @@ class _AnimatedEntryListState extends State<AnimatedEntryList> {
     return AnimatedList(
       key: _listKey,
       shrinkWrap: true,
+      padding: EdgeInsets.zero,
       physics: const NeverScrollableScrollPhysics(),
       initialItemCount: _items.length,
       itemBuilder: (context, index, animation) {
