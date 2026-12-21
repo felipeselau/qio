@@ -7,6 +7,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:qio_app/models/queue.dart';
 import 'package:qio_app/models/queue_entry.dart';
 import 'package:qio_app/screens/queue_panel_screen.dart';
+import 'package:qio_app/widgets/queue_panel/animated_entry_list.dart';
 import 'package:qio_app/widgets/queue_panel/waiting_tile.dart';
 
 import '../helpers/fake_services.dart';
@@ -535,7 +536,7 @@ void main() {
     );
     await pumpApp(tester, panel(queues), size: tall);
     await tick(tester);
-    final block = tester.getRect(find.byType(EntryBlock).last);
+    final block = tester.getRect(find.byType(EntryCell).last);
     final last = tester.getRect(find.byType(WaitingTile).last);
     expect(block.bottom, last.bottom);
   });
@@ -545,7 +546,7 @@ void main() {
     await pumpApp(tester, panel(queues), size: const Size(800, 2600));
     await tick(tester);
     final estimate = tester.getRect(find.textContaining('de espera'));
-    final block = tester.getRect(find.byType(EntryBlock).last);
+    final block = tester.getRect(find.byType(EntryCell).last);
     expect(estimate.right, closeTo(block.right - 4, 1));
   });
 
@@ -561,6 +562,24 @@ void main() {
       final paragraph = tester.renderObject<RenderParagraph>(find.text(label));
       expect(paragraph.didExceedMaxLines, isFalse, reason: label);
     }
+  });
+
+  testWidgets('long queue builds only the visible rows', (tester) async {
+    final queues = service(
+      entries: [for (var i = 1; i <= 500; i++) fakeEntry('e$i', i)],
+    );
+    await pumpApp(tester, panel(queues));
+    await tick(tester);
+    expect(
+      find.byType(WaitingTile, skipOffstage: false).evaluate().length,
+      lessThan(50),
+    );
+    await tester.scrollUntilVisible(
+      find.byKey(const ValueKey('entry-row-e500')),
+      2000,
+      scrollable: find.byType(Scrollable).first,
+    );
+    expect(find.byKey(const ValueKey('entry-row-e500')), findsOneWidget);
   });
 
   testWidgets('stale called entry shows the date on the board', (tester) async {

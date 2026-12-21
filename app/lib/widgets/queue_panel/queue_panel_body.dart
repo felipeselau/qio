@@ -164,69 +164,69 @@ class _QueuePanelBodyState extends State<QueuePanelBody> {
 
     final lists = <Widget>[
       if (others.isNotEmpty) ...[
-        SectionHeader(title: l10n.servingByOthers),
-        EntryBlock(
-          child: Column(
-            children: [
-              for (final e in others)
-                WaitingTile(
-                  key: ValueKey('other-${e.id}'),
-                  entry: e,
-                  called: true,
-                  showDivider: e.id != others.last.id,
-                  actions: widget.isOwner
-                      ? [
-                          EntryAction(
-                            key: const ValueKey('entry-action-served'),
-                            label: l10n.served,
-                            icon: Icons.check,
-                            onSelected: () => widget.onServed(e),
-                          ),
-                          EntryAction(
-                            key: const ValueKey('entry-action-no-show'),
-                            label: l10n.noShow,
-                            icon: Icons.person_off_outlined,
-                            onSelected: () => widget.onNoShow(e),
-                          ),
-                        ]
-                      : const [],
-                ),
-            ],
-          ),
-        ),
-      ],
-      if (!closed) ...[
-        SectionHeader(
-          title: l10n.upNext,
-          count: waiting.length,
-          trailing: headerTrailing.isEmpty ? null : headerTrailing,
-        ),
-      ],
-      if (waiting.isNotEmpty) ...[
-        EntryBlock(
-          child: AnimatedEntryList(
-            entries: waiting,
-            itemBuilder: (context, e) => WaitingTile(
-              entry: e,
-              showDivider: e.id != waiting.last.id,
-              actions: [
-                EntryAction(
-                  key: const ValueKey('entry-action-call'),
-                  label: l10n.callNow,
-                  icon: Icons.campaign_outlined,
-                  onSelected: () => widget.onCall(e),
-                ),
-                EntryAction(
-                  key: const ValueKey('entry-action-move'),
-                  label: l10n.moveToEnd,
-                  icon: Icons.low_priority,
-                  onSelected: () => widget.onMoveToEnd(e),
-                ),
+        SliverToBoxAdapter(child: SectionHeader(title: l10n.servingByOthers)),
+        SliverToBoxAdapter(
+          child: EntryBlock(
+            child: Column(
+              children: [
+                for (final e in others)
+                  WaitingTile(
+                    key: ValueKey('other-${e.id}'),
+                    entry: e,
+                    called: true,
+                    showDivider: e.id != others.last.id,
+                    actions: widget.isOwner
+                        ? [
+                            EntryAction(
+                              key: const ValueKey('entry-action-served'),
+                              label: l10n.served,
+                              icon: Icons.check,
+                              onSelected: () => widget.onServed(e),
+                            ),
+                            EntryAction(
+                              key: const ValueKey('entry-action-no-show'),
+                              label: l10n.noShow,
+                              icon: Icons.person_off_outlined,
+                              onSelected: () => widget.onNoShow(e),
+                            ),
+                          ]
+                        : const [],
+                  ),
               ],
             ),
           ),
         ),
       ],
+      if (!closed)
+        SliverToBoxAdapter(
+          child: SectionHeader(
+            title: l10n.upNext,
+            count: waiting.length,
+            trailing: headerTrailing.isEmpty ? null : headerTrailing,
+          ),
+        ),
+      if (waiting.isNotEmpty)
+        AnimatedEntryList(
+          entries: waiting,
+          itemBuilder: (context, e) => WaitingTile(
+            entry: e,
+            showDivider: e.id != waiting.last.id,
+            actions: [
+              EntryAction(
+                key: const ValueKey('entry-action-call'),
+                label: l10n.callNow,
+                icon: Icons.campaign_outlined,
+                onSelected: () => widget.onCall(e),
+              ),
+              EntryAction(
+                key: const ValueKey('entry-action-move'),
+                label: l10n.moveToEnd,
+                icon: Icons.low_priority,
+                onSelected: () => widget.onMoveToEnd(e),
+              ),
+            ],
+          ),
+        ),
     ];
 
     final pillSpace =
@@ -257,9 +257,13 @@ class _QueuePanelBodyState extends State<QueuePanelBody> {
                   ),
                 ),
                 Expanded(
-                  child: ListView(
-                    padding: const EdgeInsets.fromLTRB(8, 0, 16, 24),
-                    children: lists,
+                  child: CustomScrollView(
+                    slivers: [
+                      SliverPadding(
+                        padding: const EdgeInsets.fromLTRB(8, 0, 16, 24),
+                        sliver: SliverMainAxisGroup(slivers: lists),
+                      ),
+                    ],
                   ),
                 ),
               ],
@@ -268,9 +272,18 @@ class _QueuePanelBodyState extends State<QueuePanelBody> {
         }
         return QioResponsiveBody(
           maxWidth: 600,
-          child: ListView(
-            padding: EdgeInsets.fromLTRB(16, 8, 16, pillSpace),
-            children: [board, ...lists],
+          child: CustomScrollView(
+            slivers: [
+              SliverPadding(
+                padding: EdgeInsets.fromLTRB(16, 8, 16, pillSpace),
+                sliver: SliverMainAxisGroup(
+                  slivers: [
+                    SliverToBoxAdapter(child: board),
+                    ...lists,
+                  ],
+                ),
+              ),
+            ],
           ),
         );
       },

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../models/queue_entry.dart';
+import '../../theme/qio_palette.dart';
 
 class AnimatedEntryList extends StatefulWidget {
   const AnimatedEntryList({
@@ -17,7 +18,7 @@ class AnimatedEntryList extends StatefulWidget {
 }
 
 class _AnimatedEntryListState extends State<AnimatedEntryList> {
-  final _listKey = GlobalKey<AnimatedListState>();
+  final _listKey = GlobalKey<SliverAnimatedListState>();
   late List<QueueEntry> _items = List.of(widget.entries);
 
   @override
@@ -34,7 +35,11 @@ class _AnimatedEntryListState extends State<AnimatedEntryList> {
           i,
           (context, animation) => _transition(
             animation,
-            widget.itemBuilder(context, removed),
+            EntryCell(
+              first: false,
+              last: false,
+              child: widget.itemBuilder(context, removed),
+            ),
             fromRight: true,
           ),
           duration: still ? Duration.zero : const Duration(milliseconds: 220),
@@ -93,19 +98,45 @@ class _AnimatedEntryListState extends State<AnimatedEntryList> {
 
   @override
   Widget build(BuildContext context) {
-    return AnimatedList(
+    return SliverAnimatedList(
       key: _listKey,
-      shrinkWrap: true,
-      padding: EdgeInsets.zero,
-      physics: const NeverScrollableScrollPhysics(),
       initialItemCount: _items.length,
       itemBuilder: (context, index, animation) {
         if (index >= _items.length) return const SizedBox.shrink();
         return _transition(
           animation,
-          widget.itemBuilder(context, _items[index]),
+          EntryCell(
+            first: index == 0,
+            last: index == _items.length - 1,
+            child: widget.itemBuilder(context, _items[index]),
+          ),
         );
       },
+    );
+  }
+}
+
+class EntryCell extends StatelessWidget {
+  const EntryCell({
+    super.key,
+    required this.first,
+    required this.last,
+    required this.child,
+  });
+
+  final bool first;
+  final bool last;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    const radius = Radius.circular(14);
+    return ClipRRect(
+      borderRadius: BorderRadius.vertical(
+        top: first ? radius : Radius.zero,
+        bottom: last ? radius : Radius.zero,
+      ),
+      child: ColoredBox(color: context.qio.cell, child: child),
     );
   }
 }

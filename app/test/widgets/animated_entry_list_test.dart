@@ -14,11 +14,13 @@ QueueEntry entry(String id, int ticket) => QueueEntry(
 
 Widget host(List<QueueEntry> entries) => MaterialApp(
   home: Scaffold(
-    body: SingleChildScrollView(
-      child: AnimatedEntryList(
-        entries: entries,
-        itemBuilder: (context, e) => Text('item-${e.id}'),
-      ),
+    body: CustomScrollView(
+      slivers: [
+        AnimatedEntryList(
+          entries: entries,
+          itemBuilder: (context, e) => Text('item-${e.id}'),
+        ),
+      ],
     ),
   ),
 );
