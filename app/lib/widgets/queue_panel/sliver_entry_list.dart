@@ -1,9 +1,10 @@
 import 'package:flutter/material.dart';
 
 import '../../models/queue_entry.dart';
+import 'waiting_tile.dart';
 
-class AnimatedEntryList extends StatefulWidget {
-  const AnimatedEntryList({
+class SliverEntryList extends StatefulWidget {
+  const SliverEntryList({
     super.key,
     required this.entries,
     required this.itemBuilder,
@@ -13,15 +14,15 @@ class AnimatedEntryList extends StatefulWidget {
   final Widget Function(BuildContext context, QueueEntry entry) itemBuilder;
 
   @override
-  State<AnimatedEntryList> createState() => _AnimatedEntryListState();
+  State<SliverEntryList> createState() => _SliverEntryListState();
 }
 
-class _AnimatedEntryListState extends State<AnimatedEntryList> {
-  final _listKey = GlobalKey<AnimatedListState>();
+class _SliverEntryListState extends State<SliverEntryList> {
+  final _listKey = GlobalKey<SliverAnimatedListState>();
   late List<QueueEntry> _items = List.of(widget.entries);
 
   @override
-  void didUpdateWidget(covariant AnimatedEntryList oldWidget) {
+  void didUpdateWidget(covariant SliverEntryList oldWidget) {
     super.didUpdateWidget(oldWidget);
     final incoming = widget.entries;
     final incomingIds = {for (final e in incoming) e.id};
@@ -29,12 +30,17 @@ class _AnimatedEntryListState extends State<AnimatedEntryList> {
 
     for (var i = _items.length - 1; i >= 0; i--) {
       if (!incomingIds.contains(_items[i].id)) {
+        final wasLast = i == _items.length - 1;
         final removed = _items.removeAt(i);
         _listKey.currentState?.removeItem(
           i,
           (context, animation) => _transition(
             animation,
-            widget.itemBuilder(context, removed),
+            EntryCell(
+              first: i == 0,
+              last: wasLast,
+              child: widget.itemBuilder(context, removed),
+            ),
             fromRight: true,
           ),
           duration: still ? Duration.zero : const Duration(milliseconds: 220),
@@ -93,17 +99,18 @@ class _AnimatedEntryListState extends State<AnimatedEntryList> {
 
   @override
   Widget build(BuildContext context) {
-    return AnimatedList(
+    return SliverAnimatedList(
       key: _listKey,
-      shrinkWrap: true,
-      padding: EdgeInsets.zero,
-      physics: const NeverScrollableScrollPhysics(),
       initialItemCount: _items.length,
       itemBuilder: (context, index, animation) {
         if (index >= _items.length) return const SizedBox.shrink();
         return _transition(
           animation,
-          widget.itemBuilder(context, _items[index]),
+          EntryCell(
+            first: index == 0,
+            last: index == _items.length - 1,
+            child: widget.itemBuilder(context, _items[index]),
+          ),
         );
       },
     );
