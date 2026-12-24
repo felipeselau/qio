@@ -47,17 +47,17 @@ jobs:
           echo "::error::all-ordered exige backfill_done=true (rode o backfill ou confirme que é desnecessário; docs/deploy.md)."
           exit 1
 
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           ref: ${{ github.sha }}
 
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v7
         with:
           node-version: 22
 
       - name: Java (rules-tests)
         if: contains(fromJSON('["functions","rules-rtdb","rules-firestore","rules-storage","all-ordered"]'), inputs.target)
-        uses: actions/setup-java@v4
+        uses: actions/setup-java@v6
         with:
           distribution: temurin
           java-version: 21
@@ -103,7 +103,7 @@ jobs:
           npm run lint
           npm run build
 
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         if: contains(fromJSON('["hosting","all-ordered"]'), inputs.target)
         with:
           name: deploy-web-dist
@@ -123,7 +123,7 @@ jobs:
           flutter pub get
           flutter build web --release --pwa-strategy=none
 
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         if: contains(fromJSON('["hosting-app","all-ordered"]'), inputs.target)
         with:
           name: deploy-app-web
@@ -139,11 +139,11 @@ jobs:
       contents: read
       id-token: write
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           ref: ${{ github.sha }}
 
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v7
         with:
           node-version: 22
 
@@ -152,13 +152,13 @@ jobs:
         run: npm ci
         working-directory: functions
 
-      - uses: actions/download-artifact@v4
+      - uses: actions/download-artifact@v8
         if: contains(fromJSON('["hosting","all-ordered"]'), inputs.target)
         with:
           name: deploy-web-dist
           path: web/dist
 
-      - uses: actions/download-artifact@v4
+      - uses: actions/download-artifact@v8
         if: contains(fromJSON('["hosting-app","all-ordered"]'), inputs.target)
         with:
           name: deploy-app-web
@@ -184,11 +184,11 @@ jobs:
       contents: read
       id-token: write
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           ref: ${{ github.sha }}
 
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v7
         with:
           node-version: 22
 
@@ -197,13 +197,13 @@ jobs:
         run: npm ci
         working-directory: functions
 
-      - uses: actions/download-artifact@v4
+      - uses: actions/download-artifact@v8
         if: contains(fromJSON('["hosting","all-ordered"]'), inputs.target)
         with:
           name: deploy-web-dist
           path: web/dist
 
-      - uses: actions/download-artifact@v4
+      - uses: actions/download-artifact@v8
         if: contains(fromJSON('["hosting-app","all-ordered"]'), inputs.target)
         with:
           name: deploy-app-web
